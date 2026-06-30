@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <meta name="author" content="Floraison">
+
+
+
+
+
+<title>通过插件为Custom推导输入 | Floraison</title>
+
+
+
+    <link rel="icon" href="/acetate_fixed_ico.ico">
+
+
+
+
+    <!-- stylesheets list from _config.yml -->
+    
+    <link rel="stylesheet" href="/css/style.css">
+    
+
+
+
+    <!-- scripts list from _config.yml -->
+    
+    <script src="/js/script.js"></script>
+    
+    <script src="/js/tocbot.min.js"></script>
+    
+
+
+
+    
+    
+        
+    
+
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+    <script>
+        // this function is used to check current theme before page loaded.
+        (() => {
+            const currentTheme = window.localStorage && window.localStorage.getItem('theme') || '';
+            const isDark = currentTheme === 'dark';
+            const pagebody = document.getElementsByTagName('body')[0]
+            if (isDark) {
+                pagebody.classList.add('dark-theme');
+                // mobile
+                document.getElementById("mobile-toggle-theme").innerText = "· Dark"
+            } else {
+                pagebody.classList.remove('dark-theme');
+                // mobile
+                document.getElementById("mobile-toggle-theme").innerText = "· Light"
+            }
+        })();
+    </script>
+
+    <div class="wrapper">
+        <header>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-header header-logo"><a href="/">Floraison&#39;s Blog</a></div>
+            <div class="menu navbar-right">
+                
+                    <a class="menu-item" href="/archives">Posts</a>
+                
+                    <a class="menu-item" href="/about">About</a>
+                
+                <input id="switch_default" type="checkbox" class="switch_default">
+                <label for="switch_default" class="toggleBtn"></label>
+            </div>
+        </div>
+    </nav>
+
+    
+    <nav class="navbar-mobile" id="nav-mobile">
+        <div class="container">
+            <div class="navbar-header">
+                <div>
+                    <a href="/">Floraison&#39;s Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                </div>
+                <div class="menu-toggle" onclick="mobileBtn()">&#9776; Menu</div>
+            </div>
+            <div class="menu" id="mobile-menu">
+                
+                    <a class="menu-item" href="/archives">Posts</a>
+                
+                    <a class="menu-item" href="/about">About</a>
+                
+            </div>
+        </div>
+    </nav>
+
+</header>
+<script>
+    var mobileBtn = function f() {
+        var toggleMenu = document.getElementsByClassName("menu-toggle")[0];
+        var mobileMenu = document.getElementById("mobile-menu");
+        if(toggleMenu.classList.contains("active")){
+           toggleMenu.classList.remove("active")
+            mobileMenu.classList.remove("active")
+        }else{
+            toggleMenu.classList.add("active")
+            mobileMenu.classList.add("active")
+        }
+    }
+</script>
+            <div class="main">
+                <div class="container">
+    
+    
+        <div class="post-toc">
+    <div class="tocbot-list">
+    </div>
+    <div class="tocbot-list-menu">
+        <a class="tocbot-toc-expand" onclick="expand_toc()">Expand all</a>
+        <a onclick="go_top()">Back to top</a>
+        <a onclick="go_bottom()">Go to bottom</a>
+    </div>
+</div>
+
+<script>
+    var tocbot_timer;
+    var DEPTH_MAX = 6; // 为 6 时展开所有
+    var tocbot_default_config = {
+        tocSelector: '.tocbot-list',
+        contentSelector: '.post-content',
+        headingSelector: 'h1, h2, h3, h4, h5',
+        orderedList: false,
+        scrollSmooth: true,
+        onClick: extend_click,
+    };
+
+    function extend_click() {
+        clearTimeout(tocbot_timer);
+        tocbot_timer = setTimeout(function() {
+            tocbot.refresh(obj_merge(tocbot_default_config, {
+                hasInnerContainers: true
+            }));
+        }, 420); // 这个值是由 tocbot 源码里定义的 scrollSmoothDuration 得来的
+    }
+
+    document.ready(function() {
+        tocbot.init(obj_merge(tocbot_default_config, {
+            collapseDepth: 1
+        }));
+    });
+
+    function expand_toc() {
+        var b = document.querySelector('.tocbot-toc-expand');
+        var expanded = b.getAttribute('data-expanded');
+        expanded ? b.removeAttribute('data-expanded') : b.setAttribute('data-expanded', true);
+        tocbot.refresh(obj_merge(tocbot_default_config, {
+            collapseDepth: expanded ? 1 : DEPTH_MAX
+        }));
+        b.innerText = expanded ? 'Expand all' : 'Collapse all';
+    }
+
+    function go_top() {
+        window.scrollTo(0, 0);
+    }
+
+    function go_bottom() {
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function obj_merge(target, source) {
+        for (var item in source) {
+            if (source.hasOwnProperty(item)) {
+                target[item] = source[item];
+            }
+        }
+        return target;
+    }
+</script>
+    
+
+    
+    <article class="post-wrap">
+        <header class="post-header">
+            <h1 class="post-title">通过插件为Custom推导输入</h1>
+            
+                <div class="post-meta">
+                    
+                        Author: <a itemprop="author" rel="author" href="/">Floraison</a>
+                    
+
+                    
+                        <span class="post-time">
+                        Date: <a href="#">June 30, 2026&nbsp;&nbsp;23:33:13</a>
+                        </span>
+                    
+                    
+                </div>
+            
+        </header>
+
+        <div class="post-content">
+            <p>好久木有写东西惹，人家最近实在是太懒惰，是大懒虫，不想写字么ww</p>
+<h2 id="目标是成为CV大师"><a href="#目标是成为CV大师" class="headerlink" title="目标是成为CV大师"></a>目标是成为CV大师</h2><p>想必你也知道 BluePrint 这种东西最不招人家 AI 大小姐喜欢了，目前实在找不到一个合适的工作流来为 Agent 简洁的呈现节点之间的逻辑关系。</p>
+<p>与此同时 AI 自己对蓝图的控制能力十分孱弱，通过操纵 UE 原生暴露的路径，连出的蓝图惨不忍睹，随处可见的断线与孤立节点，各种自由发挥的摆放位置与随意重叠的节点，时刻在暗示我 Epic 这是为了保住行业的饭碗。</p>
+<p>相较于让 AI 花费大量时间在对接 UE 的低智设计，于是在2026年，材质编写的工作流又由从蓝图重新退化回了手搓着色器代码，令人忍俊不禁。</p>
+<p>当我反复往返于浏览器和 UE 编辑器的窗口，向着 Custom 节点里面粘贴大堆 AI 生成的低质量带注释中英双语 HLSL，扮演 CV 工程师的时候，最讨厌的事情就是在 Detail 面板一个个手动添加插入 pin，再一字不差的粘变量名。</p>
+<p><img src="https://img.floraison.io/2026-6-30_1.png"></p>
+<p>Custom 这节点本来就难用至极，那半残的输入框摆明了就是让你从外面的 IDE 里写完粘过来，每一个 pin 无论使用与否都必须连一根线才能过编译。pin之间的排序完美的践行了栈的设计，换个位置要把后续输入全删一遍，实在算不上优雅。</p>
+<h2 id="Pin的自动化插入"><a href="#Pin的自动化插入" class="headerlink" title="Pin的自动化插入"></a>Pin的自动化插入</h2><p>这里实现一个全自动插入节点的 Editor-only 插件，来帮助我实现成为CV大师的理想。</p>
+<p>Custom 节点本质上是 UMaterialExpressionCustom，输入 pin 存在它的 Inputs 数组里；插件要做的是解析 Code 里的自由变量名，然后补齐 Inputs。也就是说，插件只要改 UMaterialExpressionCustom::Inputs，再刷新材质图，就能自动生成 pin。</p>
+<p>不过真正麻烦的地方不是添加 pin，而是从 HLSL 代码里准确判断哪些名字应该变成输入 pin，比如这段：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">float3 dir = normalize(WindDirWS);</span><br><span class="line">float h = saturate(HeightMask);</span><br><span class="line">return dir.xy * h * Strength;</span><br></pre></td></tr></table></figure>
+<p>插件应该自动添加：<code>WindDirWS</code>，<code>HeightMask</code>，<code>Strength</code></p>
+<p>但不应该添加：<code>normalize</code>，<code>saturate</code>，<code>dir</code>，<code>h</code>，<code>return</code></p>
+<p>所以需要一个轻量的 parser，扫描当前 HLSL 字段里的所有自由变量，让插件读取 Custom-&gt;Code，做这些事：</p>
+<ul>
+<li>去掉注释和字符串。</li>
+<li>找所有 identifier：[A-Za-z_][A-Za-z0-9_]*</li>
+<li>排除 HLSL 关键字、类型名、内建函数。</li>
+<li>排除局部声明变量。</li>
+<li>排除函数名。</li>
+<li>排除结构体成员，比如 foo.x 里的 x。</li>
+<li>排除已有输入。</li>
+<li>剩下的名字添加为 Custom input。</li>
+</ul>
+<p>与此同时，这里要特别处理 TextureObject：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">float4 c = Texture2DSample(Tex, TexSampler, UV);</span><br></pre></td></tr></table></figure>
+<p>真正需要添加的 pin 是 UV，而不是 TexSampler。UE 的 Custom 节点里，TextureObject 输入 Tex 对应的 sampler 通常用 <code>TexSampler</code> 这个约定名引用。</p>
+<h2 id="最后呢…"><a href="#最后呢…" class="headerlink" title="最后呢…"></a>最后呢…</h2><p>既然人家都写到这里啦，想必也猜到人家一定是写好插件惹…</p>
+<p>仓库地址给泥，拿去随便用哦，人家都不收泥钱钱，看窝多好ww (*¯︶¯*)</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/LesFloraison/CustomPinParser">CustomPinParser</a> : Automatically sync input pins for UE Material Custom nodes by parsing HLSL.</p>
+<p>把它的 zip 解压到泥的项目 plugin 路径下面，再启动引擎的时候就会提示去编译插件，之后在 custom 的面板里面就会出现 Parse Pins 按钮，终于可以舒服的 CV Everything 啦！</p>
+<p><img src="https://img.floraison.io/2026-6-30_2.png"></p>
+
+        </div>
+
+        
+            <section class="post-copyright">
+                
+                    <p class="copyright-item">
+                        <span>Author:</span>
+                        <span>Floraison</span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>Permalink:</span>
+                        <span><a href="https://floraison.io/2026/06/30/">https://floraison.io/2026/06/30/</a></span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>License:</span>
+                        <span>Copyright (c) 2019 <a target="_blank" rel="noopener" href="http://creativecommons.org/licenses/by-nc/4.0/">CC-BY-NC-4.0</a> LICENSE</span>
+                    </p>
+                
+                
+
+            </section>
+        
+        <section class="post-tags">
+            <div>
+                <span>Tag(s):</span>
+                <span class="tag">
+                    
+                </span>
+            </div>
+            <div>
+                <a href="javascript:window.history.back();">back</a>
+                <span>· </span>
+                <a href="/">home</a>
+            </div>
+        </section>
+        <section class="post-nav">
+            
+            
+            <a class="next" rel="next" href="/2026/05/07/">图形逆向自动化指南</a>
+            
+        </section>
+
+
+    </article>
+</div>
+
+            </div>
+            <footer id="footer" class="footer">
+    <div class="copyright">
+        <span>© Floraison | Powered by <a href="https://hexo.io" target="_blank">Hexo</a> & <a href="https://github.com/Siricee/hexo-theme-Chic" target="_blank">Chic</a></span>
+    </div>
+</footer>
+
+    </div>
+</body>
+
+</html>
