@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <meta name="author" content="Floraison">
+
+
+
+
+
+<title>HD2 视锥体积雾管线分析 | Floraison</title>
+
+
+
+    <link rel="icon" href="/acetate_fixed_ico.ico">
+
+
+
+
+    <!-- stylesheets list from _config.yml -->
+    
+    <link rel="stylesheet" href="/css/style.css">
+    
+
+
+
+    <!-- scripts list from _config.yml -->
+    
+    <script src="/js/script.js"></script>
+    
+    <script src="/js/tocbot.min.js"></script>
+    
+
+
+
+    
+    
+        
+    
+
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+    <script>
+        // this function is used to check current theme before page loaded.
+        (() => {
+            const currentTheme = window.localStorage && window.localStorage.getItem('theme') || '';
+            const isDark = currentTheme === 'dark';
+            const pagebody = document.getElementsByTagName('body')[0]
+            if (isDark) {
+                pagebody.classList.add('dark-theme');
+                // mobile
+                document.getElementById("mobile-toggle-theme").innerText = "· Dark"
+            } else {
+                pagebody.classList.remove('dark-theme');
+                // mobile
+                document.getElementById("mobile-toggle-theme").innerText = "· Light"
+            }
+        })();
+    </script>
+
+    <div class="wrapper">
+        <header>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-header header-logo"><a href="/">Floraison&#39;s Blog</a></div>
+            <div class="menu navbar-right">
+                
+                    <a class="menu-item" href="/archives">Posts</a>
+                
+                    <a class="menu-item" href="/about">About</a>
+                
+                <input id="switch_default" type="checkbox" class="switch_default">
+                <label for="switch_default" class="toggleBtn"></label>
+            </div>
+        </div>
+    </nav>
+
+    
+    <nav class="navbar-mobile" id="nav-mobile">
+        <div class="container">
+            <div class="navbar-header">
+                <div>
+                    <a href="/">Floraison&#39;s Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                </div>
+                <div class="menu-toggle" onclick="mobileBtn()">&#9776; Menu</div>
+            </div>
+            <div class="menu" id="mobile-menu">
+                
+                    <a class="menu-item" href="/archives">Posts</a>
+                
+                    <a class="menu-item" href="/about">About</a>
+                
+            </div>
+        </div>
+    </nav>
+
+</header>
+<script>
+    var mobileBtn = function f() {
+        var toggleMenu = document.getElementsByClassName("menu-toggle")[0];
+        var mobileMenu = document.getElementById("mobile-menu");
+        if(toggleMenu.classList.contains("active")){
+           toggleMenu.classList.remove("active")
+            mobileMenu.classList.remove("active")
+        }else{
+            toggleMenu.classList.add("active")
+            mobileMenu.classList.add("active")
+        }
+    }
+</script>
+            <div class="main">
+                <div class="container">
+    
+    
+        <div class="post-toc">
+    <div class="tocbot-list">
+    </div>
+    <div class="tocbot-list-menu">
+        <a class="tocbot-toc-expand" onclick="expand_toc()">Expand all</a>
+        <a onclick="go_top()">Back to top</a>
+        <a onclick="go_bottom()">Go to bottom</a>
+    </div>
+</div>
+
+<script>
+    var tocbot_timer;
+    var DEPTH_MAX = 6; // 为 6 时展开所有
+    var tocbot_default_config = {
+        tocSelector: '.tocbot-list',
+        contentSelector: '.post-content',
+        headingSelector: 'h1, h2, h3, h4, h5',
+        orderedList: false,
+        scrollSmooth: true,
+        onClick: extend_click,
+    };
+
+    function extend_click() {
+        clearTimeout(tocbot_timer);
+        tocbot_timer = setTimeout(function() {
+            tocbot.refresh(obj_merge(tocbot_default_config, {
+                hasInnerContainers: true
+            }));
+        }, 420); // 这个值是由 tocbot 源码里定义的 scrollSmoothDuration 得来的
+    }
+
+    document.ready(function() {
+        tocbot.init(obj_merge(tocbot_default_config, {
+            collapseDepth: 1
+        }));
+    });
+
+    function expand_toc() {
+        var b = document.querySelector('.tocbot-toc-expand');
+        var expanded = b.getAttribute('data-expanded');
+        expanded ? b.removeAttribute('data-expanded') : b.setAttribute('data-expanded', true);
+        tocbot.refresh(obj_merge(tocbot_default_config, {
+            collapseDepth: expanded ? 1 : DEPTH_MAX
+        }));
+        b.innerText = expanded ? 'Expand all' : 'Collapse all';
+    }
+
+    function go_top() {
+        window.scrollTo(0, 0);
+    }
+
+    function go_bottom() {
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function obj_merge(target, source) {
+        for (var item in source) {
+            if (source.hasOwnProperty(item)) {
+                target[item] = source[item];
+            }
+        }
+        return target;
+    }
+</script>
+    
+
+    
+    <article class="post-wrap">
+        <header class="post-header">
+            <h1 class="post-title">HD2 视锥体积雾管线分析</h1>
+            
+                <div class="post-meta">
+                    
+                        Author: <a itemprop="author" rel="author" href="/">Floraison</a>
+                    
+
+                    
+                        <span class="post-time">
+                        Date: <a href="#">July 31, 2026&nbsp;&nbsp;22:53:54</a>
+                        </span>
+                    
+                    
+                </div>
+            
+        </header>
+
+        <div class="post-content">
+            <h2 id="最终贡献"><a href="#最终贡献" class="headerlink" title="最终贡献"></a>最终贡献</h2><p>场景最终的雾效由远景面片与近处体积雾混合贡献。</p>
+<p><img src="https://img.floraison.io/2026-7-31_1.png"></p>
+<p><em>（无贡献）</em></p>
+<p><img src="https://img.floraison.io/2026-7-31_2.png"></p>
+<p><em>（远景面片雾）</em></p>
+<p><img src="https://img.floraison.io/2026-7-31_3.png"></p>
+<p><em>（面片+体积雾）</em></p>
+<p><img src="https://img.floraison.io/2026-7-31_4.png"></p>
+<p><em>（200m处密度预积分的最终结果）</em></p>
+<h3 id="质量与性能设计总结"><a href="#质量与性能设计总结" class="headerlink" title="质量与性能设计总结"></a>质量与性能设计总结</h3><p>该体积雾管线综合使用了以下策略：</p>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>摄像机视锥 Froxel</td>
+<td>只计算当前可见方向，避免构建大范围世界体素</td>
+</tr>
+<tr>
+<td>256×144×128 低分辨率网格</td>
+<td>大幅降低介质与灯光计算量</td>
+</tr>
+<tr>
+<td>对数 Z 分布</td>
+<td>把深度精度集中到相机附近</td>
+</tr>
+<tr>
+<td>世界空间密度查询</td>
+<td>网格随摄像机移动，雾仍锁定在地形和局部体积</td>
+</tr>
+<tr>
+<td>蓝噪声与子 Froxel 抖动</td>
+<td>减少规则采样条纹</td>
+</tr>
+<tr>
+<td>上一帧重投影</td>
+<td>稳定低分辨率体积、降低闪烁</td>
+</tr>
+<tr>
+<td>空间滤波</td>
+<td>缓解 Froxel 块状感和噪声</td>
+</tr>
+<tr>
+<td>沿 Z 前向积分</td>
+<td>将逐像素 ray march 转换为一次 3D 查表</td>
+</tr>
+<tr>
+<td>180–200 m 远雾交叉淡化</td>
+<td>以低成本延伸到摄像机远裁剪范围</td>
+</tr>
+</tbody></table>
+<h2 id="摘要"><a href="#摘要" class="headerlink" title="摘要"></a>摘要</h2><p>本文基于 RenderDoc 捕获，分析 <code>__tex_volumetric_fog_3d_image</code> 的生成、空间覆盖、贴地消光、光照染色、沿 Z 积分以及最终场景合成流程。</p>
+<p>该纹理不是离线烘焙资产，而是每帧动态生成的、绑定当前摄像机视锥的 Froxel（frustum voxel）体积。它覆盖相机当前视场内沿视线约 0–200 m 的范围，XY 分辨率为 256×144，Z 方向使用 128 个对数分布切片。EID 2937 计算每个 Froxel 的局部散射和光学厚度，并与上一帧历史重投影结果混合；EID 2943 对局部结果进行空间滤波和从近到远的前向积分；EID 11086 根据屏幕像素与场景深度对积分体积采样，将雾合成到场景颜色中。</p>
+<p>核心结论如下：</p>
+<ul>
+<li>体积网格随摄像机移动和旋转，但网格内容通过世界坐标、地形高度和世界空间 Fog Volume 计算，因此雾在视觉上锁定于场景。</li>
+<li>高质量体积雾覆盖约 0–200 m；180–200 m 与远雾交叉淡化，之后由 <code>__tex_far_fog</code> 接管。</li>
+<li>贴地消光由“Froxel 世界高度减地形高度”产生，当前高度范围约 5 m，采用幂函数向上衰减。</li>
+<li>绿色主要来自 <code>near_ground_fog_color</code>、全局 <code>fog_color</code> 和局部 Fog Volume 颜色，随后再乘环境光、太阳光及局部灯光。</li>
+<li>最终 3D 纹理的 RGB 是相机到各深度的累计入射散射，A 是累计光学厚度，并非普通透明度。</li>
+</ul>
+<h2 id="1-分析范围与方法"><a href="#1-分析范围与方法" class="headerlink" title="1. 分析范围与方法"></a>1. 分析范围与方法</h2><h3 id="1-1-捕获信息"><a href="#1-1-捕获信息" class="headerlink" title="1.1 捕获信息"></a>1.1 捕获信息</h3><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>捕获文件</td>
+<td><code>D:\captures\HD2_Fog\01.rdc</code></td>
+</tr>
+<tr>
+<td>图形 API</td>
+<td>D3D11</td>
+</tr>
+<tr>
+<td>输出分辨率</td>
+<td>1920×1080</td>
+</tr>
+<tr>
+<td>体积纹理分辨率</td>
+<td>256×144×128</td>
+</tr>
+<tr>
+<td>主要生成事件</td>
+<td>EID 2937、EID 2943</td>
+</tr>
+<tr>
+<td>主要合成事件</td>
+<td>EID 11086</td>
+</tr>
+</tbody></table>
+<h3 id="1-2-关键资源"><a href="#1-2-关键资源" class="headerlink" title="1.2 关键资源"></a>1.2 关键资源</h3><table>
+<thead>
+<tr>
+<th>资源</th>
+<th align="right">ResourceId</th>
+<th>格式&#x2F;尺寸</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>volumetric_fog_3d_image_tmp</code></td>
+<td align="right">409309</td>
+<td>RGBA16F，256×144×128</td>
+<td>当前帧局部散射与局部光学厚度</td>
+</tr>
+<tr>
+<td><code>volumetric_fog_3d_image</code></td>
+<td align="right">409313</td>
+<td>RGBA16F，256×144×128</td>
+<td>空间滤波并沿 Z 积分后的最终体积</td>
+</tr>
+<tr>
+<td><code>volumetric_fog_3d_image_history</code></td>
+<td align="right">409317</td>
+<td>RGBA16F，256×144×128</td>
+<td>上一帧历史输入及下一帧历史输出</td>
+</tr>
+<tr>
+<td><code>volumetric_fog_3d_reprojection_history</code></td>
+<td align="right">409321</td>
+<td>R8，256×144×128</td>
+<td>历史重投影有效性&#x2F;置信度</td>
+</tr>
+<tr>
+<td>EID 11086 输出 UAV</td>
+<td align="right">408694</td>
+<td>RGBA16F，1920×1080</td>
+<td>合成大气、云和体积雾后的场景颜色</td>
+</tr>
+</tbody></table>
+<p>整体生产链如下：</p>
+<h2 id="2-体积覆盖范围"><a href="#2-体积覆盖范围" class="headerlink" title="2. 体积覆盖范围"></a>2. 体积覆盖范围</h2><h3 id="2-1-不是世界空间固定盒子"><a href="#2-1-不是世界空间固定盒子" class="headerlink" title="2.1 不是世界空间固定盒子"></a>2.1 不是世界空间固定盒子</h3><p><code>__tex_volumetric_fog_3d_image</code> 的 XYZ 并不直接对应世界坐标 XYZ：</p>
+<ul>
+<li>X&#x2F;Y 对应当前屏幕中的视线方向。</li>
+<li>Z 对应沿该视线到摄像机的距离。</li>
+</ul>
+<p>EID 2937 从 <code>vThreadID.xyz</code> 生成 Froxel 坐标，用反投影矩阵重建视线，再得到世界位置：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">float2 uv = (froxelXY + 0.5 + temporalJitter) / float2(256, 144);</span><br><span class="line">float3 viewRay = ReconstructWorldRay(uv, inv_view_proj);</span><br><span class="line">float3 worldPosition = cameraPosition + viewRay * FroxelDistance(froxelZ);</span><br></pre></td></tr></table></figure>
+
+<p>因此覆盖区域只位于摄像机当前视场内，而不是摄像机周围 360° 的球体或立方体。摄像机移动或旋转时网格也随之更新；但密度、颜色和光照都使用 <code>worldPosition</code> 查询，所以雾不会像一个摄像机盒子那样在地面上滑动。</p>
+<h3 id="2-2-XY-分辨率"><a href="#2-2-XY-分辨率" class="headerlink" title="2.2 XY 分辨率"></a>2.2 XY 分辨率</h3><p>体积 XY 为 256×144，画面为 1920×1080：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">1920 / 256 = 7.5 pixels</span><br><span class="line">1080 / 144 = 7.5 pixels</span><br></pre></td></tr></table></figure>
+
+<p>一个 XY Froxel 大约覆盖 7.5×7.5 个输出像素。Shader 还依据帧号和蓝噪声对子 Froxel 位置进行抖动，并用历史重投影降低低分辨率网格造成的闪烁和阶梯感。</p>
+<h3 id="2-3-Z-使用对数分布"><a href="#2-3-Z-使用对数分布" class="headerlink" title="2.3 Z 使用对数分布"></a>2.3 Z 使用对数分布</h3><p>EID 11086 使用以下关系将射线距离映射到 3D 纹理 Z：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">float z = log2(1.0 + 0.145 * distance) * 0.203795;</span><br><span class="line">z = clamp(z, 0.0, 1.0 - 0.5 / 128.0);</span><br></pre></td></tr></table></figure>
+
+<p>逆映射为：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">float distance = 6.896552 * (pow(30.0, z) - 1.0);</span><br></pre></td></tr></table></figure>
+
+<p>由此得到：</p>
+<table>
+<thead>
+<tr>
+<th align="right">归一化 Z</th>
+<th align="right">射线距离</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td align="right">0 m</td>
+</tr>
+<tr>
+<td align="right">0.25</td>
+<td align="right">约 9.2 m</td>
+</tr>
+<tr>
+<td align="right">0.5</td>
+<td align="right">约 30.9 m</td>
+</tr>
+<tr>
+<td align="right">0.75</td>
+<td align="right">约 81.5 m</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td align="right">200 m</td>
+</tr>
+</tbody></table>
+<p>对数分布把更多切片分配给相机附近，使近处角色、地面和局部灯光获得更高的深度精度。</p>
+<h3 id="2-4-为什么可以将单位解释为米"><a href="#2-4-为什么可以将单位解释为米" class="headerlink" title="2.4 为什么可以将单位解释为米"></a>2.4 为什么可以将单位解释为米</h3><p>RenderDoc 本身只记录无量纲浮点数，但同一 Shader 将摄像机高度与常数 6,360,500 直接相加，用于行星大气几何。该数与 6,360.5 km 的类地行星半径一致，因此该渲染系统采用约 1 世界单位等于 1 m 的比例。</p>
+<p>其他尺度也与此一致：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th align="right">数值</th>
+<th align="right">技术解释</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>相机近裁剪面</td>
+<td align="right">0.05</td>
+<td align="right">5 cm</td>
+</tr>
+<tr>
+<td>相机远裁剪面</td>
+<td align="right">5000</td>
+<td align="right">5 km</td>
+</tr>
+<tr>
+<td>摄像机高度坐标</td>
+<td align="right">15.64</td>
+<td align="right">约 15.6 m</td>
+</tr>
+<tr>
+<td>贴地雾高度</td>
+<td align="right">5</td>
+<td align="right">5 m</td>
+</tr>
+<tr>
+<td>高质量体积范围</td>
+<td align="right">200</td>
+<td align="right">200 m</td>
+</tr>
+</tbody></table>
+<p>严格地说，单位没有存储为元数据；但行星半径和摄像机坐标直接参与同一运算，使“1 单位约等于 1 m”具有很高置信度。</p>
+<h3 id="2-5-与远雾的衔接"><a href="#2-5-与远雾的衔接" class="headerlink" title="2.5 与远雾的衔接"></a>2.5 与远雾的衔接</h3><p>EID 11086 从 180 m 开始混合 <code>__tex_far_fog</code>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">float farBlend = saturate((distance - 180.0) * 0.05);</span><br></pre></td></tr></table></figure>
+
+<p>这意味着：</p>
+<ul>
+<li>0–180 m：主要使用 Froxel 体积雾。</li>
+<li>180–200 m：Froxel 体积雾与远雾交叉淡化。</li>
+<li>200 m 以后：主要由远雾覆盖。</li>
+</ul>
+<h2 id="3-体积纹理是否每帧生成"><a href="#3-体积纹理是否每帧生成" class="headerlink" title="3. 体积纹理是否每帧生成"></a>3. 体积纹理是否每帧生成</h2><p>它不是离线烘焙纹理。当前单帧捕获中的资源顺序为：</p>
+<ul>
+<li>EID 2937：读取 RID 409317（上一帧 History）</li>
+<li>EID 2937：写入 RID 409309（本帧局部结果）</li>
+<li>EID 2943：读取 RID 409309</li>
+<li>EID 2943：写入 RID 409313（本帧最终积分体积）</li>
+<li>EID 2943：写入 RID 409317（供下一帧使用）</li>
+</ul>
+<p>EID 2937 同时使用：</p>
+<ul>
+<li><code>camera_view</code> 与 <code>camera_last_view</code></li>
+<li><code>camera_inv_view</code> 与 <code>camera_last_inv_view</code></li>
+<li><code>camera_last_view_projection</code></li>
+<li><code>frame_number</code> &#x3D; 100609</li>
+<li><code>frame_history_invalidation</code> &#x3D; 0</li>
+</ul>
+<p><code>frame_history_invalidation</code> &#x3D; 0 表示本帧历史有效。Shader 将当前 Froxel 世界位置投影回上一帧 3D 网格，采样 History 后与当前结果混合：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">float3 previousUVW = ProjectToPreviousFogGrid(</span><br><span class="line">    worldPosition,</span><br><span class="line">    camera_last_view_projection</span><br><span class="line">);</span><br><span class="line"></span><br><span class="line">float4 history = FogHistory.SampleLevel(historySampler, previousUVW, 0);</span><br><span class="line">float4 localResult = lerp(history, currentResult, currentFrameWeight);</span><br></pre></td></tr></table></figure>
+
+<p>发生镜头切换或历史失效时，<code>frame_history_invalidation</code> 会使当前帧权重变为 1，从而丢弃历史。由此可见，该系统是“每帧计算当前估计 + 上一帧时间累积”，而非静态烘焙。</p>
+<h2 id="4-EID-2937：局部介质计算"><a href="#4-EID-2937：局部介质计算" class="headerlink" title="4. EID 2937：局部介质计算"></a>4. EID 2937：局部介质计算</h2><h3 id="4-1-输入来源"><a href="#4-1-输入来源" class="headerlink" title="4.1 输入来源"></a>4.1 输入来源</h3><p>EID 2937 的 CS 使用 17 个 SRV、2 个 UAV、9 个常量缓冲和 10 个采样器。主要输入包括：</p>
+<ul>
+<li>太阳阴影图与云阴影。</li>
+<li>蓝噪声和 3D 动态噪声。</li>
+<li>地形高度图、地形自发光图。</li>
+<li>局部 Fog Volume 的颜色、密度和参数。</li>
+<li>Clustered lights、灯光阴影矩阵、局部灯光阴影图和 IES 数据。</li>
+<li>上一帧体积雾历史。</li>
+<li>当前与上一帧摄像机矩阵。</li>
+</ul>
+<p>该阶段并不是把场景几何直接体素化，而是对每个视锥 Froxel 重建世界位置，然后查询世界空间中的介质和光照来源。</p>
+<h3 id="4-2-贴地消光"><a href="#4-2-贴地消光" class="headerlink" title="4.2 贴地消光"></a>4.2 贴地消光</h3><p>Shader 使用 <code>__tex_lighting_heightmap</code> 查询 Froxel 下方地形高度：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">float2 heightUV = worldPosition.xy</span><br><span class="line">                    * float2(1.0 / 2048.0, -1.0 / 2048.0)</span><br><span class="line">                    + 0.5;</span><br><span class="line"></span><br><span class="line">float terrainHeight = LightingHeightmap.SampleLevel(..., heightUV, 0).r</span><br><span class="line">                        * 1000.0 - 500.0;</span><br><span class="line"></span><br><span class="line">float heightAboveGround = worldPosition.z - terrainHeight;</span><br></pre></td></tr></table></figure>
+
+<p>当前贴地雾参数为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">near_ground_fog_height       = 5.0</span><br><span class="line">near_ground_fog_curve        = 1.5</span><br><span class="line">near_ground_fog_density      = 0.15</span><br><span class="line">near_ground_fog_noise_amount = 0.7</span><br><span class="line">near_ground_fog_color        = (0.4784, 0.6235, 0.3647)</span><br></pre></td></tr></table></figure>
+
+<p>高度遮罩等价于：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">float heightMask = pow(</span><br><span class="line">    1.0 - saturate(heightAboveGround / 5.0),</span><br><span class="line">    1.5</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th align="right">离地高度</th>
+<th align="right">高度遮罩</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0 m</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td align="right">1 m</td>
+<td align="right">0.716</td>
+</tr>
+<tr>
+<td align="right">2.5 m</td>
+<td align="right">0.354</td>
+</tr>
+<tr>
+<td align="right">4 m</td>
+<td align="right">0.089</td>
+</tr>
+<tr>
+<td align="right">≥5 m</td>
+<td align="right">0</td>
+</tr>
+</tbody></table>
+<p>Shader 允许约 6 m 的地下容差，用于避免高度图精度、Froxel 尺寸和实际地表不完全一致时出现断层。高度遮罩还会乘：</p>
+<ul>
+<li>动态 3D 噪声遮罩。</li>
+<li>近距离渐入和远距离渐出遮罩。</li>
+<li>视线方向调制。</li>
+<li>Fog Volume 有效性与总雾启用状态。</li>
+</ul>
+<p>近似表达为：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">float nearGroundDensity =</span><br><span class="line">    near_ground_fog_density</span><br><span class="line">    * heightMask</span><br><span class="line">    * animatedNoise</span><br><span class="line">    * distanceMask</span><br><span class="line">    * directionMask</span><br><span class="line">    * validityMask;</span><br></pre></td></tr></table></figure>
+
+<p>其中距离遮罩在相机最近几米内渐入，并在约 100–200 m 渐出，以避免雾贴脸和远端切断。</p>
+<h3 id="4-3-局部光学厚度"><a href="#4-3-局部光学厚度" class="headerlink" title="4.3 局部光学厚度"></a>4.3 局部光学厚度</h3><p>贴地密度会与局部 Fog Volume、全局大气雾和噪声贡献相加：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">float totalDensity =</span><br><span class="line">    localFogVolumeDensity</span><br><span class="line">    + atmosphericDensity</span><br><span class="line">    + nearGroundDensity</span><br><span class="line">    + additionalNoiseDensity;</span><br></pre></td></tr></table></figure>
+
+<p>然后乘当前 Froxel 沿射线方向的段长：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">float localOpticalDepth = totalDensity * froxelSegmentLength;</span><br></pre></td></tr></table></figure>
+
+<p><code>volumetric_fog_3d_image_tmp.a</code> 存储的是该段的局部光学厚度，而不是 0–1 Alpha。其透射率需要通过 Beer–Lambert 定律得到：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">float transmittance = exp(-localOpticalDepth);</span><br></pre></td></tr></table></figure>
+
+<h2 id="5-雾的颜色与光照"><a href="#5-雾的颜色与光照" class="headerlink" title="5. 雾的颜色与光照"></a>5. 雾的颜色与光照</h2><h3 id="5-1-介质颜色来源"><a href="#5-1-介质颜色来源" class="headerlink" title="5.1 介质颜色来源"></a>5.1 介质颜色来源</h3><p>绿色首先来自介质本身，而非单一绿色灯光。</p>
+<p>局部 Fog Volume 颜色来自：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">__tex_combined_fog_volumes_color_density</span><br><span class="line">ResourceId::409390</span><br></pre></td></tr></table></figure>
+
+<p>该纹理在当前帧已经呈现明显的橄榄绿色：</p>
+<p><img src="https://img.floraison.io/2026-7-31_5.png"></p>
+<p>贴地雾根据自身密度占总密度的比例，将局部 Fog Volume 颜色混向 <code>near_ground_fog_color</code>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">float nearFraction = nearGroundDensity / (totalDensity + 0.0001);</span><br><span class="line">float3 mediumColor = lerp(</span><br><span class="line">    localFogVolumeColor,</span><br><span class="line">    near_ground_fog_color,</span><br><span class="line">    nearFraction</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<p>随后还会与全局雾色混合：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">fog_color = (0.1260, 0.5884, 0.5099)</span><br></pre></td></tr></table></figure>
+
+<p>因此当前帧介质颜色由三种绿色来源共同形成：</p>
+<ol>
+<li>局部 Fog Volume 的橄榄绿色。</li>
+<li><code>near_ground_fog_color</code> 的黄绿色。</li>
+<li><code>fog_color</code> 的青绿色。</li>
+</ol>
+<h3 id="5-2-环境光"><a href="#5-2-环境光" class="headerlink" title="5.2 环境光"></a>5.2 环境光</h3><p>环境光近似为：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">float3 ambientLight =</span><br><span class="line">    atmospheric_lookup[3].rgb</span><br><span class="line">    + atmosphere_light_color * fog_light_ambient_intensity;</span><br></pre></td></tr></table></figure>
+
+<p>当前值为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">atmospheric_lookup[3]       = (0.0060, 0.0185, 0.0030)</span><br><span class="line">atmosphere_light_color      = (1.3493, 1.5655, 1.7070)</span><br><span class="line">fog_light_ambient_intensity = 0.02</span><br></pre></td></tr></table></figure>
+
+<p>因此：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ambientLight ≈ (0.0330, 0.0498, 0.0372)</span><br></pre></td></tr></table></figure>
+
+<p>绿色通道仍然最高。环境散射近似为：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">float opacity = 1.0 - exp(-localOpticalDepth);</span><br><span class="line">float3 ambientScattering = mediumColor * ambientLight * opacity;</span><br></pre></td></tr></table></figure>
+
+<h3 id="5-3-太阳光"><a href="#5-3-太阳光" class="headerlink" title="5.3 太阳光"></a>5.3 太阳光</h3><p>当前太阳参数为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">sun_color                = (1.3493, 1.5655, 1.7070)</span><br><span class="line">fog_sun_intensity        = 5.0</span><br><span class="line">fog_forwardscatter_phase = 0.7</span><br><span class="line">fog_backscatter_phase    = 0.1</span><br><span class="line">fog_backscatter_lerp     = 0.5</span><br></pre></td></tr></table></figure>
+
+<p>直接太阳散射近似为：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">float3 sunScattering =</span><br><span class="line">    mediumColor</span><br><span class="line">    * (sun_color * fog_sun_intensity)</span><br><span class="line">    * phase(viewRay, sunDirection)</span><br><span class="line">    * sunShadow</span><br><span class="line">    * opacity;</span><br></pre></td></tr></table></figure>
+
+<p>太阳颜色自身略偏蓝，但与绿色介质相乘后仍由绿色通道主导。例如贴地颜色乘太阳颜色和强度约为：</p>
+<p>$$<br>(0.478, 0.624, 0.365) \times (1.349, 1.566, 1.707) \times 5 \approx (3.23, 4.88, 3.11)<br>$$</p>
+<h3 id="5-4-局部灯光与地形自发光"><a href="#5-4-局部灯光与地形自发光" class="headerlink" title="5.4 局部灯光与地形自发光"></a>5.4 局部灯光与地形自发光</h3><p>Shader 后半段遍历 Clustered Volumetric Lights，并应用：</p>
+<ul>
+<li>灯光颜色与距离衰减。</li>
+<li>Spot&#x2F;面光源方向衰减。</li>
+<li>IES 分布。</li>
+<li>局部灯光阴影图。</li>
+<li>体积散射相函数。</li>
+</ul>
+<p>局部灯光同样会乘 <code>mediumColor</code>，所以强灯可以产生局部异色亮斑，但不会轻易消除整体绿色基调。</p>
+<h3 id="5-5-EID-2937-的输出语义"><a href="#5-5-EID-2937-的输出语义" class="headerlink" title="5.5 EID 2937 的输出语义"></a>5.5 EID 2937 的输出语义</h3><p>局部结果可以概括为：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">float3 localScattering =</span><br><span class="line">    ambientScattering</span><br><span class="line">    + sunScattering</span><br><span class="line">    + localLightScattering</span><br><span class="line">    + terrainEmissiveScattering;</span><br><span class="line"></span><br><span class="line">volumetric_fog_3d_image_tmp.rgb = localScattering;</span><br><span class="line">volumetric_fog_3d_image_tmp.a   = localOpticalDepth;</span><br></pre></td></tr></table></figure>
+
+<p>绿色在此阶段已经写入 RGB。EID 2943 不会重新染色，只负责滤波和积分。</p>
+<h2 id="6-EID-2943：为什么沿-Z-前向积分"><a href="#6-EID-2943：为什么沿-Z-前向积分" class="headerlink" title="6. EID 2943：为什么沿 Z 前向积分"></a>6. EID 2943：为什么沿 Z 前向积分</h2><h3 id="6-1-连续体积渲染方程"><a href="#6-1-连续体积渲染方程" class="headerlink" title="6.1 连续体积渲染方程"></a>6.1 连续体积渲染方程</h3><p>距离相机为 D 的表面颜色可写为：</p>
+<p>$$<br>L(D) &#x3D; L_{\text{surface}}T(0,D) + \int_0^D T(0,s)S(s),\mathrm{d}s<br>$$</p>
+<p>其中：</p>
+<ul>
+<li>$S(s)$ 是位置 $s$ 的局部入射散射。</li>
+<li>$T(0,s)$ 是该位置到相机的透射率。</li>
+<li>$T&#x3D;e^{-\tau}$。</li>
+<li>$\tau$ 是累计光学厚度。</li>
+</ul>
+<h3 id="6-2-离散-Froxel-积分"><a href="#6-2-离散-Froxel-积分" class="headerlink" title="6.2 离散 Froxel 积分"></a>6.2 离散 Froxel 积分</h3><p>对于第 i 个 Z 切片：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">accumulatedScattering +=</span><br><span class="line">    localScattering[i] * exp(-accumulatedOpticalDepth);</span><br><span class="line"></span><br><span class="line">accumulatedOpticalDepth += localOpticalDepth[i];</span><br></pre></td></tr></table></figure>
+
+<p>等价的复合运算为：</p>
+<p>$$<br>(S_a,\tau_a)\oplus(S_b,\tau_b) &#x3D; \left(S_a + e^{-\tau_a}S_b,;\tau_a+\tau_b\right)<br>$$</p>
+<p>远处雾产生的散射在到达相机前必须穿过近处雾，因此要乘近处累计透射率。</p>
+<p>EID 2943 会把每个 Z 位置的前缀积分都写入最终 3D 纹理：</p>
+<ul>
+<li><code>Z0</code>：相机到切片 0 的累计结果</li>
+<li><code>Z1</code>：相机到切片 1 的累计结果</li>
+<li>…</li>
+<li><code>Zn</code>：相机到切片 n 的累计结果</li>
+</ul>
+<p>因此最终纹理语义为：</p>
+<ul>
+<li><code>RGB</code>：相机到该深度的累计入射散射</li>
+<li><code>A</code>：相机到该深度的累计光学厚度</li>
+</ul>
+<h3 id="6-3-为什么独立为一个-Pass"><a href="#6-3-为什么独立为一个-Pass" class="headerlink" title="6.3 为什么独立为一个 Pass"></a>6.3 为什么独立为一个 Pass</h3><p>EID 2937 的局部介质和光照计算可以对所有 Froxel 并行执行，而 Z 积分存在前后切片依赖。将两者拆开可以：</p>
+<ul>
+<li>让昂贵的灯光、阴影和密度计算完全并行。</li>
+<li>在第二阶段对局部结果进行空间滤波。</li>
+<li>每个 XY 列沿 Z 顺序累积。</li>
+<li>让后续像素只需一次 3D 采样，而不是每像素遍历最多 128 个切片。</li>
+<li>让同一积分纹理被多个后续材质和 Pass 复用。</li>
+</ul>
+<p>当前捕获中最终纹理只写入一次，却在之后被读取 89 次，说明预积分结果具有明显的复用价值。</p>
+<h2 id="7-EID-11086：最终场景合成"><a href="#7-EID-11086：最终场景合成" class="headerlink" title="7. EID 11086：最终场景合成"></a>7. EID 11086：最终场景合成</h2><p>EID 11086 是 8×8×1 线程组的 Compute Dispatch，输出到 1920×1080 RGBA16F UAV。它首先生成屏幕 UV，并根据线性深度重建表面沿视线的实际距离：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">float2 uv = (pixel + 0.5) / float2(1920, 1080);</span><br><span class="line">float3 viewRay = ReconstructWorldRay(uv);</span><br><span class="line">float distance = linearDepth / dot(viewRay, cameraForward);</span><br></pre></td></tr></table></figure>
+
+<p>随后映射到体积 Z 并只采样一次：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">float z = log2(1.0 + 0.145 * distance) * 0.203795;</span><br><span class="line">float4 fog = FogVolume.SampleLevel(fogSampler, float3(uv, z), 0);</span><br></pre></td></tr></table></figure>
+
+<p>对于 180 m 以外的距离，Shader 使用当前累计透射率正确拼接远雾：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">float farBlend = saturate((distance - 180.0) * 0.05);</span><br><span class="line">float T = exp(-fog.a);</span><br><span class="line"></span><br><span class="line">fog.rgb += farBlend * T * farFog.rgb;</span><br><span class="line">fog.a   += farBlend * farFog.a;</span><br></pre></td></tr></table></figure>
+
+<p>基础合成关系为：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">float T = exp(-fog.a);</span><br><span class="line">float3 output = sceneColor * T + fog.rgb;</span><br></pre></td></tr></table></figure>
+
+<p>实际 Shader 还加入了与场景亮度有关的透射补偿，以避免高亮物体在浓雾中衰减过重：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">float brightness = 1.0 - exp(-2.0 * luminance(sceneColor));</span><br><span class="line">float effectiveT = T + T * (1.0 - T) * brightness;</span><br><span class="line">float3 output = sceneColor * effectiveT + fog.rgb;</span><br></pre></td></tr></table></figure>
+
+<p>本帧 <code>fog_enabled</code> &#x3D; 1，因此该结果被实际选用。</p>
+<h2 id="8-输出前后对比"><a href="#8-输出前后对比" class="headerlink" title="8. 输出前后对比"></a>8. 输出前后对比</h2><p>EID 11086 前，同一 UAV 主要包含地表、角色和直接光照：</p>
+<p><img src="https://img.floraison.io/2026-7-31_6.png"></p>
+<p>EID 11086 后，大气、云和体积雾已经完成合成：</p>
+<p><img src="https://img.floraison.io/2026-7-31_7.png"></p>
+<p>需要注意：这组前后对比包含 EID 11086 的全部大气、云和雾贡献，不是对 <code>__tex_volumetric_fog_3d_image</code> 的单独隔离测试。但资源绑定、DXBC 数据流以及生产链已经明确表明，近景和中景贴地绿色散射的主体在 EID 2937&#x2F;2943 中生成，并在 EID 11086 中通过 <code>fog.rgb</code> 合成。</p>
+<h2 id="9-质量与性能设计总结"><a href="#9-质量与性能设计总结" class="headerlink" title="9. 质量与性能设计总结"></a>9. 质量与性能设计总结</h2><p>该体积雾管线综合使用了以下策略：</p>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>摄像机视锥 Froxel</td>
+<td>只计算当前可见方向，避免构建大范围世界体素</td>
+</tr>
+<tr>
+<td>256×144×128 低分辨率网格</td>
+<td>大幅降低介质与灯光计算量</td>
+</tr>
+<tr>
+<td>对数 Z 分布</td>
+<td>把深度精度集中到相机附近</td>
+</tr>
+<tr>
+<td>世界空间密度查询</td>
+<td>网格随摄像机移动，雾仍锁定在地形和局部体积</td>
+</tr>
+<tr>
+<td>蓝噪声与子 Froxel 抖动</td>
+<td>减少规则采样条纹</td>
+</tr>
+<tr>
+<td>上一帧重投影</td>
+<td>稳定低分辨率体积、降低闪烁</td>
+</tr>
+<tr>
+<td>空间滤波</td>
+<td>缓解 Froxel 块状感和噪声</td>
+</tr>
+<tr>
+<td>沿 Z 前向积分</td>
+<td>将逐像素 ray march 转换为一次 3D 查表</td>
+</tr>
+<tr>
+<td>180–200 m 远雾交叉淡化</td>
+<td>以低成本延伸到摄像机远裁剪范围</td>
+</tr>
+</tbody></table>
+<p>从架构上看，这不是一个单独的“雾后处理”，而是一套完整的摄像机相对体积光照缓存：EID 2937 负责世界空间介质和光照采样，EID 2943 将其转换为可直接查询的积分体积，EID 11086 再以极低的逐像素成本完成场景合成。</p>
+<h2 id="10-结论"><a href="#10-结论" class="headerlink" title="10. 结论"></a>10. 结论</h2><p><code>__tex_volumetric_fog_3d_image</code> 是一个每帧更新、带历史重投影的摄像机视锥体积。它在约 0–200 m 内用 256×144×128 Froxel 表示当前视场中的局部介质和光照，并以对数 Z 分布提高近景精度。</p>
+<p>贴地雾通过 Froxel 世界高度与地形高度之差生成：在地面最浓，约 5 m 内按 1.5 次幂衰减，并叠加动态噪声、距离和方向遮罩。绿色首先来自局部 Fog Volume、<code>near_ground_fog_color</code> 和全局 <code>fog_color</code>，随后乘环境光、太阳光和局部灯光形成局部散射。</p>
+<p>EID 2943 将局部散射和光学厚度从近到远积分，使每个 Z 切片都存储相机到该深度的累计结果。EID 11086 因而只需根据场景深度采样一次 3D 纹理，即可得到物理意义上正确的累计雾散射与透射率，并在 180–200 m 区间平滑切换到远雾。</p>
+
+        </div>
+
+        
+            <section class="post-copyright">
+                
+                    <p class="copyright-item">
+                        <span>Author:</span>
+                        <span>Floraison</span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>Permalink:</span>
+                        <span><a href="https://floraison.io/2026/07/31/">https://floraison.io/2026/07/31/</a></span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>License:</span>
+                        <span>Copyright (c) 2019 <a target="_blank" rel="noopener" href="http://creativecommons.org/licenses/by-nc/4.0/">CC-BY-NC-4.0</a> LICENSE</span>
+                    </p>
+                
+                
+
+            </section>
+        
+        <section class="post-tags">
+            <div>
+                <span>Tag(s):</span>
+                <span class="tag">
+                    
+                </span>
+            </div>
+            <div>
+                <a href="javascript:window.history.back();">back</a>
+                <span>· </span>
+                <a href="/">home</a>
+            </div>
+        </section>
+        <section class="post-nav">
+            
+            
+            <a class="next" rel="next" href="/2026/06/30/">通过插件为Custom推导输入</a>
+            
+        </section>
+
+
+    </article>
+</div>
+
+            </div>
+            <footer id="footer" class="footer">
+    <div class="copyright">
+        <span>© Floraison | Powered by <a href="https://hexo.io" target="_blank">Hexo</a> & <a href="https://github.com/Siricee/hexo-theme-Chic" target="_blank">Chic</a></span>
+    </div>
+</footer>
+
+    </div>
+</body>
+
+</html>
