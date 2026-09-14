@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <meta name="author" content="Floraison">
+
+
+
+
+
+<title>RenderDuck: 通过Detour强化注入的定制化RDC分支 | Floraison</title>
+
+
+
+    <link rel="icon" href="/acetate_fixed_ico.ico">
+
+
+
+
+    <!-- stylesheets list from _config.yml -->
+    
+    <link rel="stylesheet" href="/css/style.css">
+    
+
+
+
+    <!-- scripts list from _config.yml -->
+    
+    <script src="/js/script.js"></script>
+    
+    <script src="/js/tocbot.min.js"></script>
+    
+
+
+
+    
+    
+        
+    
+
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+    <script>
+        // this function is used to check current theme before page loaded.
+        (() => {
+            const currentTheme = window.localStorage && window.localStorage.getItem('theme') || '';
+            const isDark = currentTheme === 'dark';
+            const pagebody = document.getElementsByTagName('body')[0]
+            if (isDark) {
+                pagebody.classList.add('dark-theme');
+                // mobile
+                document.getElementById("mobile-toggle-theme").innerText = "· Dark"
+            } else {
+                pagebody.classList.remove('dark-theme');
+                // mobile
+                document.getElementById("mobile-toggle-theme").innerText = "· Light"
+            }
+        })();
+    </script>
+
+    <div class="wrapper">
+        <header>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-header header-logo"><a href="/">Floraison&#39;s Blog</a></div>
+            <div class="menu navbar-right">
+                
+                    <a class="menu-item" href="/archives">Posts</a>
+                
+                    <a class="menu-item" href="/about">About</a>
+                
+                <input id="switch_default" type="checkbox" class="switch_default">
+                <label for="switch_default" class="toggleBtn"></label>
+            </div>
+        </div>
+    </nav>
+
+    
+    <nav class="navbar-mobile" id="nav-mobile">
+        <div class="container">
+            <div class="navbar-header">
+                <div>
+                    <a href="/">Floraison&#39;s Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                </div>
+                <div class="menu-toggle" onclick="mobileBtn()">&#9776; Menu</div>
+            </div>
+            <div class="menu" id="mobile-menu">
+                
+                    <a class="menu-item" href="/archives">Posts</a>
+                
+                    <a class="menu-item" href="/about">About</a>
+                
+            </div>
+        </div>
+    </nav>
+
+</header>
+<script>
+    var mobileBtn = function f() {
+        var toggleMenu = document.getElementsByClassName("menu-toggle")[0];
+        var mobileMenu = document.getElementById("mobile-menu");
+        if(toggleMenu.classList.contains("active")){
+           toggleMenu.classList.remove("active")
+            mobileMenu.classList.remove("active")
+        }else{
+            toggleMenu.classList.add("active")
+            mobileMenu.classList.add("active")
+        }
+    }
+</script>
+            <div class="main">
+                <div class="container">
+    
+    
+        <div class="post-toc">
+    <div class="tocbot-list">
+    </div>
+    <div class="tocbot-list-menu">
+        <a class="tocbot-toc-expand" onclick="expand_toc()">Expand all</a>
+        <a onclick="go_top()">Back to top</a>
+        <a onclick="go_bottom()">Go to bottom</a>
+    </div>
+</div>
+
+<script>
+    var tocbot_timer;
+    var DEPTH_MAX = 6; // 为 6 时展开所有
+    var tocbot_default_config = {
+        tocSelector: '.tocbot-list',
+        contentSelector: '.post-content',
+        headingSelector: 'h1, h2, h3, h4, h5',
+        orderedList: false,
+        scrollSmooth: true,
+        onClick: extend_click,
+    };
+
+    function extend_click() {
+        clearTimeout(tocbot_timer);
+        tocbot_timer = setTimeout(function() {
+            tocbot.refresh(obj_merge(tocbot_default_config, {
+                hasInnerContainers: true
+            }));
+        }, 420); // 这个值是由 tocbot 源码里定义的 scrollSmoothDuration 得来的
+    }
+
+    document.ready(function() {
+        tocbot.init(obj_merge(tocbot_default_config, {
+            collapseDepth: 1
+        }));
+    });
+
+    function expand_toc() {
+        var b = document.querySelector('.tocbot-toc-expand');
+        var expanded = b.getAttribute('data-expanded');
+        expanded ? b.removeAttribute('data-expanded') : b.setAttribute('data-expanded', true);
+        tocbot.refresh(obj_merge(tocbot_default_config, {
+            collapseDepth: expanded ? 1 : DEPTH_MAX
+        }));
+        b.innerText = expanded ? 'Expand all' : 'Collapse all';
+    }
+
+    function go_top() {
+        window.scrollTo(0, 0);
+    }
+
+    function go_bottom() {
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function obj_merge(target, source) {
+        for (var item in source) {
+            if (source.hasOwnProperty(item)) {
+                target[item] = source[item];
+            }
+        }
+        return target;
+    }
+</script>
+    
+
+    
+    <article class="post-wrap">
+        <header class="post-header">
+            <h1 class="post-title">RenderDuck: 通过Detour强化注入的定制化RDC分支</h1>
+            
+                <div class="post-meta">
+                    
+                        Author: <a itemprop="author" rel="author" href="/">Floraison</a>
+                    
+
+                    
+                        <span class="post-time">
+                        Date: <a href="#">September 15, 2026&nbsp;&nbsp;1:19:56</a>
+                        </span>
+                    
+                    
+                </div>
+            
+        </header>
+
+        <div class="post-content">
+            <p><img src="https://img.floraison.io/2026-9-15.png"></p>
+<p>首先这个项目叫RenderDuck，之所以代码里面写作RiderDuck，是因为终末地的ACE在某次更新之后扩大了黑名单匹配范围，连Render这个关键字都不能留下，导致鸭鸭被迫变成骑手呜呜好可怜w</p>
+<p>RenderDuck目标是便捷的注入所有从平台（Steam&#x2F;Epic）启动的单机游戏，尽可能适配防护较轻的在线二游，多人网游的话…emm随缘叭</p>
+<h2 id="关于RenderDuck具体改进了什么"><a href="#关于RenderDuck具体改进了什么" class="headerlink" title="关于RenderDuck具体改进了什么"></a>关于RenderDuck具体改进了什么</h2><p>这里把如何为目标程序挂入renderdoc.dll分成两个问题回答</p>
+<p>首先如何保证dll被进程加载，原版RenderDoc的GlobalHook方案的原理是利用 AppInit 机制把renderdoc的前置注入程序（renderdocshim）带进去。AppInit是一个经典的注册表项，位于（HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows\），其下包含3个键值对（AppInit_DLLs, LoadAppInit_DLLs, RequireSignedAppInit_DLLs），具体作用是当AppInit_DLLs值为1时，无差别为用户态下所有启动的应用程序注入LoadAppInit_DLLs列表中的dll</p>
+<p>而renderdocshim在被注入加载后，会核对自己是否进入了前端UI中指定的那一个可执行程序。若发现宿主不是目标程序，shim自身则会尽快退出，而一旦进入了目标程序则进入后续 API Hook 环节。</p>
+<p>这一步的流程其实原版已经实现的很到位了，只是操作逻辑…嗯，相当不适合人类使用（经典捕获子进程导致 steamwebhelper.exe 无响应）因此RenderDuck将其重构为了选择目标exe路径 -&gt; 进入监听 -&gt; 手动启动，这部分在下文使用指南中会详细介绍。</p>
+<p>第二步则是，一旦renderdoc.dll加载进入进程后，会尝试Hook尚未初始化的图形API。从这里开始我为RenderDuck引入的Detour管线将会接管&#x2F;强化原版的Hook流程，Detours 会保存被覆盖的原始指令，构造 trampoline，并把传入的 target pointer 更新成 trampoline。</p>
+<h2 id="这里先回顾一下原版RenderDoc是怎么做API-Hook的"><a href="#这里先回顾一下原版RenderDoc是怎么做API-Hook的" class="headerlink" title="这里先回顾一下原版RenderDoc是怎么做API Hook的"></a>这里先回顾一下原版RenderDoc是怎么做API Hook的</h2><p>相关逻辑实现在 win32_hook.cpp，核心相当传统。对于静态导入而言，它通过 ApplyHook() 找到某个模块的 IAT 入口，把dxgi!CreateDXGIFactory1改成renderdoc!Hooked_CreateDXGIFactory1。如果程序不是静态导入，RenderDoc 的Hooked_GetProcAddress()发现这是它关心的函数以后，会直接返回Hooked_CreateDXGIFactory1，而不是系统函数地址。</p>
+<h2 id="简单解释一下我为什么要引入-Export-Detour"><a href="#简单解释一下我为什么要引入-Export-Detour" class="headerlink" title="简单解释一下我为什么要引入 Export Detour"></a>简单解释一下我为什么要引入 Export Detour</h2><p>请考虑一个程序很早做了</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">pFactory = GetProcAddress(dxgi, &quot;CreateDXGIFactory1&quot;);</span><br></pre></td></tr></table></figure>
+<p>然后把地址缓存下来，之后 RenderDoc 再去改 IAT 已经没有意义了，因为主程序将直接通过 pFactory 调用缓存地址。但我现在通过detour调用的是缓存地址（比如0x7ff…）本身，缓存的是旧地址也没关系。部分游戏依赖Detour导入才可以实现 APIHook，比如 Helldivers2</p>
+<h2 id="使用指南"><a href="#使用指南" class="headerlink" title="使用指南"></a>使用指南</h2><p>（泥自己去问AI鸭，介点东西还要人家教泥！豆包都比泥聪明！笨死算…唔抱意思，刚才有点不太淑女欸，咳咳~）</p>
+<p>首先泥看介个按钮居然素灰色的耶！因为你还木有开启默认处于关闭状态的GlobalHook选项哦~</p>
+<p><img src="https://img.floraison.io/2026-9-15_1.png"></p>
+<p>这里选取目标游戏真正的exe文件，注意补要找错exe了（不然shim当场表演卸载自己）例如对于UE引擎打包的游戏，真正的可执行程序应该在客户端的binary路径下并且以xxx-Shipping64结尾</p>
+<p><img src="https://img.floraison.io/2026_9_15_2.png"></p>
+<p>对于受害（划掉）目标游戏，由于Vulkan的注入路径与DX系列API存在本质区别（通过开启调试层来捕获API调用，但调试层的开启状态本身对于目标游戏透明，可以被轻易识别）如果提供了DX11&#x2F;12包体尽可能以D3D启动。点击 Wait for Launch 按钮之后将会进入监听，这时需要手动启动目标程序，可以使用任意启动方式，不受游戏启动器限制。</p>
+<p><img src="https://img.floraison.io/2026_9_15_3.png"></p>
+<h2 id="已测试游戏："><a href="#已测试游戏：" class="headerlink" title="已测试游戏："></a>已测试游戏：</h2><p>Starfield：Creation引擎，没什么特殊之处</p>
+<p>StellarBlade：标准UE引擎游戏，注意真实EXE位置即可</p>
+<p>HellDivers2：Detour增强后可正常Hook API</p>
+<p>No Mans’ Sky：没什么特殊之处</p>
+<p>Assassins Creed Shadow：正常Hook，但截取的rdc文件体积巨大，不适合分析</p>
+<p>Overwatch2国服：WTF这都能Hook进来反作弊不干活的吗</p>
+<h2 id="已测试二游："><a href="#已测试二游：" class="headerlink" title="已测试二游："></a>已测试二游：</h2><p>少女前线2：反截帧比较草率，只检测原版RDC但漏掉了GPA，图省事的话，GPA开Auto Detect大大方方注入就好w</p>
+<p>明日方舟终末地：标准ACE方案，由于没有从启动器拉起游戏的限制，消除特征符号直接本地拉起注入就好。注意使用d3d11而非默认的vulkan api</p>
+<p>鸣朝：标准ACE方案，GlobalHook即可</p>
+<h2 id="尚无法注入"><a href="#尚无法注入" class="headerlink" title="尚无法注入:"></a>尚无法注入:</h2><p>(一切需要开启UEFI中SecureBoot&#x2F;安全启动的游戏)</p>
+<p>BF1&#x2F;BFV: 被EAAC拒绝，已用尽一切力气与手段</p>
+<p>Arc Riders: 被EAC拒绝</p>
+
+        </div>
+
+        
+            <section class="post-copyright">
+                
+                    <p class="copyright-item">
+                        <span>Author:</span>
+                        <span>Floraison</span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>Permalink:</span>
+                        <span><a href="https://floraison.io/2026/09/15/">https://floraison.io/2026/09/15/</a></span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>License:</span>
+                        <span>Copyright (c) 2019 <a target="_blank" rel="noopener" href="http://creativecommons.org/licenses/by-nc/4.0/">CC-BY-NC-4.0</a> LICENSE</span>
+                    </p>
+                
+                
+
+            </section>
+        
+        <section class="post-tags">
+            <div>
+                <span>Tag(s):</span>
+                <span class="tag">
+                    
+                </span>
+            </div>
+            <div>
+                <a href="javascript:window.history.back();">back</a>
+                <span>· </span>
+                <a href="/">home</a>
+            </div>
+        </section>
+        <section class="post-nav">
+            
+            
+            <a class="next" rel="next" href="/2026/07/31/">HD2 视锥体积雾管线分析</a>
+            
+        </section>
+
+
+    </article>
+</div>
+
+            </div>
+            <footer id="footer" class="footer">
+    <div class="copyright">
+        <span>© Floraison | Powered by <a href="https://hexo.io" target="_blank">Hexo</a> & <a href="https://github.com/Siricee/hexo-theme-Chic" target="_blank">Chic</a></span>
+    </div>
+</footer>
+
+    </div>
+</body>
+
+</html>
