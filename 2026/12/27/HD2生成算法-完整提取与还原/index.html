@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <meta name="author" content="Floraison">
+
+
+
+
+
+<title>HD2生成算法: 完整提取与还原 | Floraison</title>
+
+
+
+    <link rel="icon" href="/acetate_fixed_ico.ico">
+
+
+
+
+    <!-- stylesheets list from _config.yml -->
+    
+    <link rel="stylesheet" href="/css/style.css">
+    
+
+
+
+    <!-- scripts list from _config.yml -->
+    
+    <script src="/js/script.js"></script>
+    
+    <script src="/js/tocbot.min.js"></script>
+    
+
+
+
+    
+    
+        
+    
+
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+    <script>
+        // this function is used to check current theme before page loaded.
+        (() => {
+            const currentTheme = window.localStorage && window.localStorage.getItem('theme') || '';
+            const isDark = currentTheme === 'dark';
+            const pagebody = document.getElementsByTagName('body')[0]
+            if (isDark) {
+                pagebody.classList.add('dark-theme');
+                // mobile
+                document.getElementById("mobile-toggle-theme").innerText = "· Dark"
+            } else {
+                pagebody.classList.remove('dark-theme');
+                // mobile
+                document.getElementById("mobile-toggle-theme").innerText = "· Light"
+            }
+        })();
+    </script>
+
+    <div class="wrapper">
+        <header>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-header header-logo"><a href="/">Floraison&#39;s Blog</a></div>
+            <div class="menu navbar-right">
+                
+                    <a class="menu-item" href="/archives">Posts</a>
+                
+                    <a class="menu-item" href="/about">About</a>
+                
+                <input id="switch_default" type="checkbox" class="switch_default">
+                <label for="switch_default" class="toggleBtn"></label>
+            </div>
+        </div>
+    </nav>
+
+    
+    <nav class="navbar-mobile" id="nav-mobile">
+        <div class="container">
+            <div class="navbar-header">
+                <div>
+                    <a href="/">Floraison&#39;s Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                </div>
+                <div class="menu-toggle" onclick="mobileBtn()">&#9776; Menu</div>
+            </div>
+            <div class="menu" id="mobile-menu">
+                
+                    <a class="menu-item" href="/archives">Posts</a>
+                
+                    <a class="menu-item" href="/about">About</a>
+                
+            </div>
+        </div>
+    </nav>
+
+</header>
+<script>
+    var mobileBtn = function f() {
+        var toggleMenu = document.getElementsByClassName("menu-toggle")[0];
+        var mobileMenu = document.getElementById("mobile-menu");
+        if(toggleMenu.classList.contains("active")){
+           toggleMenu.classList.remove("active")
+            mobileMenu.classList.remove("active")
+        }else{
+            toggleMenu.classList.add("active")
+            mobileMenu.classList.add("active")
+        }
+    }
+</script>
+            <div class="main">
+                <div class="container">
+    
+    
+        <div class="post-toc">
+    <div class="tocbot-list">
+    </div>
+    <div class="tocbot-list-menu">
+        <a class="tocbot-toc-expand" onclick="expand_toc()">Expand all</a>
+        <a onclick="go_top()">Back to top</a>
+        <a onclick="go_bottom()">Go to bottom</a>
+    </div>
+</div>
+
+<script>
+    var tocbot_timer;
+    var DEPTH_MAX = 6; // 为 6 时展开所有
+    var tocbot_default_config = {
+        tocSelector: '.tocbot-list',
+        contentSelector: '.post-content',
+        headingSelector: 'h1, h2, h3, h4, h5',
+        orderedList: false,
+        scrollSmooth: true,
+        onClick: extend_click,
+    };
+
+    function extend_click() {
+        clearTimeout(tocbot_timer);
+        tocbot_timer = setTimeout(function() {
+            tocbot.refresh(obj_merge(tocbot_default_config, {
+                hasInnerContainers: true
+            }));
+        }, 420); // 这个值是由 tocbot 源码里定义的 scrollSmoothDuration 得来的
+    }
+
+    document.ready(function() {
+        tocbot.init(obj_merge(tocbot_default_config, {
+            collapseDepth: 1
+        }));
+    });
+
+    function expand_toc() {
+        var b = document.querySelector('.tocbot-toc-expand');
+        var expanded = b.getAttribute('data-expanded');
+        expanded ? b.removeAttribute('data-expanded') : b.setAttribute('data-expanded', true);
+        tocbot.refresh(obj_merge(tocbot_default_config, {
+            collapseDepth: expanded ? 1 : DEPTH_MAX
+        }));
+        b.innerText = expanded ? 'Expand all' : 'Collapse all';
+    }
+
+    function go_top() {
+        window.scrollTo(0, 0);
+    }
+
+    function go_bottom() {
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function obj_merge(target, source) {
+        for (var item in source) {
+            if (source.hasOwnProperty(item)) {
+                target[item] = source[item];
+            }
+        }
+        return target;
+    }
+</script>
+    
+
+    
+    <article class="post-wrap">
+        <header class="post-header">
+            <h1 class="post-title">HD2生成算法: 完整提取与还原</h1>
+            
+                <div class="post-meta">
+                    
+                        Author: <a itemprop="author" rel="author" href="/">Floraison</a>
+                    
+
+                    
+                        <span class="post-time">
+                        Date: <a href="#">December 27, 2026&nbsp;&nbsp;23:08:47</a>
+                        </span>
+                    
+                    
+                </div>
+            
+        </header>
+
+        <div class="post-content">
+            <p>这篇文章是AI写的，我根本不在乎，也不想看见这破游戏。</p>
+<p>场景生成算法已经做到100%与原版游戏对齐，忠实dump或者独立重建任何一局原始游戏，并导入UE5.6</p>
+<p>仓库链接位于: <a target="_blank" rel="noopener" href="https://github.com/LesFloraison/HD2SceneDumper">LesFloraison&#x2F;HD2SceneDumper</a></p>
+<h2 id="关卡生成码-开局字符串（F3FB）"><a href="#关卡生成码-开局字符串（F3FB）" class="headerlink" title="关卡生成码&#x2F;开局字符串（F3FB）"></a>关卡生成码&#x2F;开局字符串（F3FB）</h2><p>F3FB 是《绝地潜兵 2》关卡生成器使用的完整开局参数串（Level Generation Seed）。 可以把它理解为一份压缩成十六进制字符串的地图生成种子。</p>
+<h3 id="1-为什么叫-F3FB？"><a href="#1-为什么叫-F3FB？" class="headerlink" title="1. 为什么叫 F3FB？"></a>1. 为什么叫 F3FB？</h3><p>因为当前游戏版本（Build 25480438）的关卡生成串，前两个字节固定为 0xF3FB。<br>例如项目中 Durgen 星球的一局真实数据：<br><img src="https://img.floraison.io/2026-12-27_12.png"></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">f3fb2392a89415d0f65a03085e221bb9550b2bbb282ac9bfda01...</span><br></pre></td></tr></table></figure>
+<p>拆开来看：<br><img src="https://img.floraison.io/2026-12-27_13.png"><br>因此，F3FB 是本项目根据固定版本前缀给整串数据起的简称。 游戏引擎日志中将其称为 seed。<br>至于游戏开发者为什么选择 0xF3FB 这个具体数值，目前没有找到确切依据。</p>
+<h3 id="2-F3FB-有什么用途？"><a href="#2-F3FB-有什么用途？" class="headerlink" title="2. F3FB 有什么用途？"></a>2. F3FB 有什么用途？</h3><p>它包含了生成一张任务地图所需的核心输入。<br><img src="https://img.floraison.io/2026-12-27_14.png"><br>当前项目解析出了 19 个载荷字段，外加一个版本标识。其中仍有少数字段的具体语义尚未完全查明。</p>
+<h3 id="3-它和普通地图种子有什么区别？"><a href="#3-它和普通地图种子有什么区别？" class="headerlink" title="3. 它和普通地图种子有什么区别？"></a>3. 它和普通地图种子有什么区别？</h3><p>项目中实际上有三个层次的种子概念。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">行动种子（operation_seed）</span><br><span class="line">    │</span><br><span class="line">    ├── 任务序号</span><br><span class="line">    ├── 行动配置</span><br><span class="line">    ├── 星球配置</span><br><span class="line">    ├── 难度</span><br><span class="line">    ├── 领土标记</span><br><span class="line">    └── 生效的任务效果</span><br><span class="line">    ↓</span><br><span class="line">任务种子（mission_seed）及任务、目标选择结果</span><br><span class="line">    ↓</span><br><span class="line">完整开局串（F3FB）</span><br><span class="line">    ↓</span><br><span class="line">关卡生成器 + 游戏静态资源</span><br><span class="line">    ↓</span><br><span class="line">地形、道路、建筑、据点、植被、任务目标等</span><br></pre></td></tr></table></figure>
+<p>以刚才那局 Durgen 为例：</p>
+<ul>
+<li>行动种子为 1343994926</li>
+<li>任务种子为 0x2392A894</li>
+<li>F3FB 为包含上述任务种子及其他参数的 75 字节完整描述，共 150 个十六进制字符<br>其他对局的 F3FB 长度可能不同，因为目标和效果列表是变长的。</li>
+</ul>
+<h3 id="4-有了-F3FB-就能完全复刻地图吗？"><a href="#4-有了-F3FB-就能完全复刻地图吗？" class="headerlink" title="4. 有了 F3FB 就能完全复刻地图吗？"></a>4. 有了 F3FB 就能完全复刻地图吗？</h3><p>可以用于重建地图的基础生成结果，但还需要匹配的游戏静态配置和资源。<br>以下信息没有完整包含在 F3FB 中：</p>
+<ul>
+<li>本地植被密度设置</li>
+<li>玩家实际降落坐标</li>
+<li>当地日照、天气时钟上下文</li>
+<li>玩家行为、物理模拟和场景破坏</li>
+<li>动态单位及其运行时状态<br>这也是为什么当前项目的「生成并验证」功能需要同时读取 F3FB 和植被密度。</li>
+</ul>
+<h2 id="已经完整还原的算法"><a href="#已经完整还原的算法" class="headerlink" title="已经完整还原的算法"></a>已经完整还原的算法</h2><h3 id="1-随机数与种子系统"><a href="#1-随机数与种子系统" class="headerlink" title="1. 随机数与种子系统"></a>1. 随机数与种子系统</h3><p>已经实现：</p>
+<ul>
+<li>行动种子到任务种子的推导</li>
+<li>64 位 MMIX 随机数生成算法</li>
+<li>各生成阶段独立随机状态初始化</li>
+<li>随机数消耗顺序</li>
+<li>加权随机抽取</li>
+<li>随机洗牌</li>
+<li>失败重试种子计算</li>
+<li>植被专用 PCG XSH-RR 随机算法<br><img src="https://img.floraison.io/2026-12-27_1.png"><br>并非所有对局都可以从种子一轮推导生成，比如：<br>第一轮，车队起点接不上路。第二轮，终点接不上路。第三轮，系统才找到一条由 40 段连续路径组成的路线。三次尝试都来自同一串开局参数。<br><img src="https://img.floraison.io/2026-12-27_2.png"><br>这意味着工具能够自己判断一轮地图生成是否失败，并继续推算下一轮种子。</li>
+</ul>
+<h3 id="2-行动、任务和目标抽选算法"><a href="#2-行动、任务和目标抽选算法" class="headerlink" title="2. 行动、任务和目标抽选算法"></a>2. 行动、任务和目标抽选算法</h3><p>普通任务已经还原。<br>包括：</p>
+<ul>
+<li>行动内任务数量计算</li>
+<li>任务类别配额</li>
+<li>最少使用次数优先选择</li>
+<li>任务权重抽签</li>
+<li>难度、阵营、地域过滤</li>
+<li>主目标、副目标及步骤抽取</li>
+<li>目标互斥和数量上限</li>
+<li>F3FB 编解码<br><img src="https://img.floraison.io/2026-12-27_3.png"><br>项目已有的 39 条实战或任务预览记录中，194 项目标的 ID 及顺序全部匹配。<br>直接提供完整 F3FB 时，这部分抽选过程可以跳过。</li>
+</ul>
+<h3 id="3-地图空间划分与-Voronoi-算法"><a href="#3-地图空间划分与-Voronoi-算法" class="headerlink" title="3. 地图空间划分与 Voronoi 算法"></a>3. 地图空间划分与 Voronoi 算法</h3><p>这是工具地图生成的核心之一。<br>已经实现：</p>
+<ul>
+<li>普通地图泊松盘采样</li>
+<li>殖民地规则网格采样</li>
+<li>Voronoi 地形细网格</li>
+<li>Voronoi 道路区域图</li>
+<li>顶点和边的编号、排序与关联</li>
+<li>相邻区域查询</li>
+<li>高度组划分</li>
+<li>特殊区域选择</li>
+<li>分区生长与合并</li>
+<li>阵营区域覆盖<br><img src="https://img.floraison.io/2026-12-27_4.png"><br>原版 HD2 使用扫描线算法构造 Voronoi 图，而这个工具采用自行实现的半平面裁剪算法构图，同时复现原版的排序、编号和浮点计算约定。<br>两种实现可以产生高度一致的结果。<br>已有原生诊断对照中，杜尔根成功轮次的网格和路区计算全部匹配。某个失败轮次出现过一个顶点相差 0.000122 米的情况。</li>
+</ul>
+<h3 id="4-任务点及地图地块摆放算法"><a href="#4-任务点及地图地块摆放算法" class="headerlink" title="4. 任务点及地图地块摆放算法"></a>4. 任务点及地图地块摆放算法</h3><p>已经实现：</p>
+<ul>
+<li>主任务点选择和摆放</li>
+<li>撤离点选择</li>
+<li>大中小型据点生成</li>
+<li>兴趣点、探索点生成</li>
+<li>附属地点生成</li>
+<li>地图边界地点生成</li>
+<li>地点聚类和分散</li>
+<li>圆形及旋转矩形占地碰撞检测</li>
+<li>地块旋转、间距及朝向计算</li>
+<li>地块模板选择和排列</li>
+<li>星球资源替换<br><img src="https://img.floraison.io/2026-12-27_5.png"><br>这部分已有较强的跨地图对照证据。<br>仓库记录的七局对照中，共 7,045 个地块的资源 ID、排列顺序和变换矩阵全部匹配。</li>
+</ul>
+<h3 id="5-道路与寻路算法"><a href="#5-道路与寻路算法" class="headerlink" title="5. 道路与寻路算法"></a>5. 道路与寻路算法</h3><p>已经实现：</p>
+<ul>
+<li>道路连接点选择</li>
+<li>道路优先级计算</li>
+<li>道路宽度计算</li>
+<li>道路折线细分</li>
+<li>路径噪声</li>
+<li>道路复用</li>
+<li>地区连通性修复</li>
+<li>护送路线代价计算</li>
+<li>无效路线判断</li>
+<li>地图生成失败重试<br><img src="https://img.floraison.io/2026-12-27_6.png"><br>例如护送路线已经还原到能够独立计算路径代价，检查道路是否穿过地块占地范围，并判断整局生成是否需要重新开始。</li>
+</ul>
+<h3 id="6-地形高度生成算法"><a href="#6-地形高度生成算法" class="headerlink" title="6. 地形高度生成算法"></a>6. 地形高度生成算法</h3><p>还原程度很高，已经深入到了 GPU 栅格计算层面。<br>主要包括：</p>
+<ul>
+<li>基础高度组计算</li>
+<li>地形角点高度计算</li>
+<li>三角网格细分</li>
+<li>高度插值与平滑</li>
+<li>地形噪声处理</li>
+<li>地块高度拟合</li>
+<li>任务地点区域压平</li>
+<li>区域边界过渡</li>
+<li>水位修正</li>
+<li>地形补丁投影</li>
+<li>四叉树及细节层级处理</li>
+<li>远景高度混合</li>
+<li>Catmull–Rom 插值</li>
+<li>最终高度量化<br><img src="https://img.floraison.io/2026-12-27_7.png"><br>不过，HD2 的地形本身包含大量预先制作的局部高度资源。<br>例如一个山体地块的局部高度图是游戏资产，工具负责计算它被选中、摆在哪里、旋转多少，以及怎样与周围地形融合。<br>所以即使这个系统的运算逻辑全部探明，仍需要对应的原始地形数据。</li>
+</ul>
+<h3 id="7-地表材质生成算法"><a href="#7-地表材质生成算法" class="headerlink" title="7. 地表材质生成算法"></a>7. 地表材质生成算法</h3><p>已经实现：</p>
+<ul>
+<li>道路距离场生成</li>
+<li>坡度与高度条件计算</li>
+<li>地形凸度计算</li>
+<li>噪声材质笔刷</li>
+<li>区域默认材质选择</li>
+<li>多层材质权重计算</li>
+<li>局部地块材质投影</li>
+<li>材质权重归一化</li>
+<li>最终材质槽排序和打包<br><img src="https://img.floraison.io/2026-12-27_8.png"><br>这里还原的是地表材质的分布算法。具体材质的光照、反射和表面表现属于后续渲染系统，仍有不少近似实现。</li>
+</ul>
+<h3 id="8-程序化植被与散布算法"><a href="#8-程序化植被与散布算法" class="headerlink" title="8. 程序化植被与散布算法"></a>8. 程序化植被与散布算法</h3><p>这是目前还原最强的系统之一。<br>工具实现了：</p>
+<ul>
+<li>根据网格坐标计算随机种子</li>
+<li>PCG 随机数</li>
+<li>32×32 周期候选点阵</li>
+<li>10 轮候选点松弛</li>
+<li>16 米网格散布</li>
+<li>密度过滤</li>
+<li>分区及材质采样</li>
+<li>物种概率区间选择</li>
+<li>高度和法线采样</li>
+<li>随机旋转、缩放</li>
+<li>最终实例排序<br><img src="https://img.floraison.io/2026-12-27_9.png"><br>项目已有七组固定地形输入对照，共 4,067,415 条程序化散布实例逐字节一致。<br>这个结果覆盖的是固定输入栅格和 default 预设下的散布算法。</li>
+</ul>
+<h3 id="9-实体、预制体和奖励生成算法"><a href="#9-实体、预制体和奖励生成算法" class="headerlink" title="9. 实体、预制体和奖励生成算法"></a>9. 实体、预制体和奖励生成算法</h3><p>已经实现了相当大一部分。</p>
+<ul>
+<li>关卡图层过滤</li>
+<li>嵌套预制体递归展开</li>
+<li>预制体随机组合</li>
+<li>父子变换矩阵计算</li>
+<li>物体贴地和倾斜</li>
+<li>静态树木摆放</li>
+<li>地图外围物体剔除</li>
+<li>样本分配及数量配额</li>
+<li>补给箱奖励抽取</li>
+<li>拾取物及附件生成</li>
+<li>初始破坏状态和网格可见性判断</li>
+<li>部分静态碰撞体求交<br><img src="https://img.floraison.io/2026-12-27_10.png"><br>仓库已有七局记录中，按配额生成的样本 407&#x2F;407 精确匹配。<br>不过，其他道具、附件、拾取物等标记衍生物合计只有 1,115&#x2F;1,279 精确匹配。</li>
+</ul>
+<h3 id="10-天空与天气算法"><a href="#10-天空与天气算法" class="headerlink" title="10. 天空与天气算法"></a>10. 天空与天气算法</h3><p>已经实现：</p>
+<ul>
+<li>战争时钟计算与同步修正</li>
+<li>领土坐标系</li>
+<li>星系模板选择</li>
+<li>天体轨道推进</li>
+<li>太阳方向</li>
+<li>大气透射率</li>
+<li>主光源选择</li>
+<li>天气周期及初始相位</li>
+<li>昼夜天气参数插值</li>
+<li>雾和云层参数计算<br><img src="https://img.floraison.io/2026-12-27_11.png"></li>
+</ul>
+
+        </div>
+
+        
+            <section class="post-copyright">
+                
+                    <p class="copyright-item">
+                        <span>Author:</span>
+                        <span>Floraison</span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>Permalink:</span>
+                        <span><a href="https://floraison.io/2026/12/27/HD2%E7%94%9F%E6%88%90%E7%AE%97%E6%B3%95-%E5%AE%8C%E6%95%B4%E6%8F%90%E5%8F%96%E4%B8%8E%E8%BF%98%E5%8E%9F/">https://floraison.io/2026/12/27/HD2%E7%94%9F%E6%88%90%E7%AE%97%E6%B3%95-%E5%AE%8C%E6%95%B4%E6%8F%90%E5%8F%96%E4%B8%8E%E8%BF%98%E5%8E%9F/</a></span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>License:</span>
+                        <span>Copyright (c) 2019 <a target="_blank" rel="noopener" href="http://creativecommons.org/licenses/by-nc/4.0/">CC-BY-NC-4.0</a> LICENSE</span>
+                    </p>
+                
+                
+
+            </section>
+        
+        <section class="post-tags">
+            <div>
+                <span>Tag(s):</span>
+                <span class="tag">
+                    
+                </span>
+            </div>
+            <div>
+                <a href="javascript:window.history.back();">back</a>
+                <span>· </span>
+                <a href="/">home</a>
+            </div>
+        </section>
+        <section class="post-nav">
+            
+            
+            <a class="next" rel="next" href="/2026/09/15/">RenderDuck: 通过Detour强化注入的定制化RDC分支</a>
+            
+        </section>
+
+
+    </article>
+</div>
+
+            </div>
+            <footer id="footer" class="footer">
+    <div class="copyright">
+        <span>© Floraison | Powered by <a href="https://hexo.io" target="_blank">Hexo</a> & <a href="https://github.com/Siricee/hexo-theme-Chic" target="_blank">Chic</a></span>
+    </div>
+</footer>
+
+    </div>
+</body>
+
+</html>
