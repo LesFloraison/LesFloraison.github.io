@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <meta name="author" content="Floraison">
+
+
+
+
+
+<title>DDI-CaptureFramework: 零额外 DLL 的 Windows D3D11 驱动层截帧框架 | Floraison</title>
+
+
+
+    <link rel="icon" href="/acetate_fixed_ico.ico">
+
+
+
+
+    <!-- stylesheets list from _config.yml -->
+    
+    <link rel="stylesheet" href="/css/style.css">
+    
+
+
+
+    <!-- scripts list from _config.yml -->
+    
+    <script src="/js/script.js"></script>
+    
+    <script src="/js/tocbot.min.js"></script>
+    
+
+
+
+    
+    
+        
+    
+
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+    <script>
+        // this function is used to check current theme before page loaded.
+        (() => {
+            const currentTheme = window.localStorage && window.localStorage.getItem('theme') || '';
+            const isDark = currentTheme === 'dark';
+            const pagebody = document.getElementsByTagName('body')[0]
+            if (isDark) {
+                pagebody.classList.add('dark-theme');
+                // mobile
+                document.getElementById("mobile-toggle-theme").innerText = "· Dark"
+            } else {
+                pagebody.classList.remove('dark-theme');
+                // mobile
+                document.getElementById("mobile-toggle-theme").innerText = "· Light"
+            }
+        })();
+    </script>
+
+    <div class="wrapper">
+        <header>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-header header-logo"><a href="/">Floraison&#39;s Blog</a></div>
+            <div class="menu navbar-right">
+                
+                    <a class="menu-item" href="/archives">Posts</a>
+                
+                    <a class="menu-item" href="/about">About</a>
+                
+                <input id="switch_default" type="checkbox" class="switch_default">
+                <label for="switch_default" class="toggleBtn"></label>
+            </div>
+        </div>
+    </nav>
+
+    
+    <nav class="navbar-mobile" id="nav-mobile">
+        <div class="container">
+            <div class="navbar-header">
+                <div>
+                    <a href="/">Floraison&#39;s Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                </div>
+                <div class="menu-toggle" onclick="mobileBtn()">&#9776; Menu</div>
+            </div>
+            <div class="menu" id="mobile-menu">
+                
+                    <a class="menu-item" href="/archives">Posts</a>
+                
+                    <a class="menu-item" href="/about">About</a>
+                
+            </div>
+        </div>
+    </nav>
+
+</header>
+<script>
+    var mobileBtn = function f() {
+        var toggleMenu = document.getElementsByClassName("menu-toggle")[0];
+        var mobileMenu = document.getElementById("mobile-menu");
+        if(toggleMenu.classList.contains("active")){
+           toggleMenu.classList.remove("active")
+            mobileMenu.classList.remove("active")
+        }else{
+            toggleMenu.classList.add("active")
+            mobileMenu.classList.add("active")
+        }
+    }
+</script>
+            <div class="main">
+                <div class="container">
+    
+    
+        <div class="post-toc">
+    <div class="tocbot-list">
+    </div>
+    <div class="tocbot-list-menu">
+        <a class="tocbot-toc-expand" onclick="expand_toc()">Expand all</a>
+        <a onclick="go_top()">Back to top</a>
+        <a onclick="go_bottom()">Go to bottom</a>
+    </div>
+</div>
+
+<script>
+    var tocbot_timer;
+    var DEPTH_MAX = 6; // 为 6 时展开所有
+    var tocbot_default_config = {
+        tocSelector: '.tocbot-list',
+        contentSelector: '.post-content',
+        headingSelector: 'h1, h2, h3, h4, h5',
+        orderedList: false,
+        scrollSmooth: true,
+        onClick: extend_click,
+    };
+
+    function extend_click() {
+        clearTimeout(tocbot_timer);
+        tocbot_timer = setTimeout(function() {
+            tocbot.refresh(obj_merge(tocbot_default_config, {
+                hasInnerContainers: true
+            }));
+        }, 420); // 这个值是由 tocbot 源码里定义的 scrollSmoothDuration 得来的
+    }
+
+    document.ready(function() {
+        tocbot.init(obj_merge(tocbot_default_config, {
+            collapseDepth: 1
+        }));
+    });
+
+    function expand_toc() {
+        var b = document.querySelector('.tocbot-toc-expand');
+        var expanded = b.getAttribute('data-expanded');
+        expanded ? b.removeAttribute('data-expanded') : b.setAttribute('data-expanded', true);
+        tocbot.refresh(obj_merge(tocbot_default_config, {
+            collapseDepth: expanded ? 1 : DEPTH_MAX
+        }));
+        b.innerText = expanded ? 'Expand all' : 'Collapse all';
+    }
+
+    function go_top() {
+        window.scrollTo(0, 0);
+    }
+
+    function go_bottom() {
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function obj_merge(target, source) {
+        for (var item in source) {
+            if (source.hasOwnProperty(item)) {
+                target[item] = source[item];
+            }
+        }
+        return target;
+    }
+</script>
+    
+
+    
+    <article class="post-wrap">
+        <header class="post-header">
+            <h1 class="post-title">DDI-CaptureFramework: 零额外 DLL 的 Windows D3D11 驱动层截帧框架</h1>
+            
+                <div class="post-meta">
+                    
+                        Author: <a itemprop="author" rel="author" href="/">Floraison</a>
+                    
+
+                    
+                        <span class="post-time">
+                        Date: <a href="#">December 31, 2026&nbsp;&nbsp;22:57:22</a>
+                        </span>
+                    
+                    
+                </div>
+            
+        </header>
+
+        <div class="post-content">
+            <h1 id="深入剖析-DDI-CaptureFramework：零额外-DLL-的-Windows-D3D11-驱动层截帧框架原理解密"><a href="#深入剖析-DDI-CaptureFramework：零额外-DLL-的-Windows-D3D11-驱动层截帧框架原理解密" class="headerlink" title="深入剖析 DDI-CaptureFramework：零额外 DLL 的 Windows D3D11 驱动层截帧框架原理解密"></a>深入剖析 DDI-CaptureFramework：零额外 DLL 的 Windows D3D11 驱动层截帧框架原理解密</h1><blockquote>
+<p><strong>导读</strong>：提到 Direct3D 11 图形截帧（Frame Capture），大多数图形程序员第一时间会想到 RenderDoc、PIX 或 NVIDIA Nsight。它们通常工作在 <strong>API 层</strong>——通过注入额外 DLL 并 Hook <code>d3d11.dll</code> &#x2F; <code>dxgi.dll</code> 的 COM 接口来记录渲染指令。</p>
+<p>但如果我们再往下一层，直接下沉到 <strong>Windows WDDM 用户态图形驱动（UMD, User-Mode Driver）的 DDI 接口层</strong>，会发生什么？</p>
+<p>本文将带你从零补全 Windows 图形驱动栈的前置知识，全面剖析 <strong>DDI-CaptureFramework（简称 DCF, Scheme A+）</strong> 的工程组织与底层原理：它如何做到<strong>目标进程“零额外 DLL”</strong>、<strong>全流程不调用 <code>d3d11.dll</code> 运行时</strong>、<strong>从裸指针逆向恢复完整 DXBC 字节码</strong>、<strong>攻克笔记本 MSHybrid 跨显卡 Present 截获</strong>，并通过 <strong>32 MiB 共享内存环形队列</strong>将截帧数据卸载至进程外流式压缩为标准 RenderDoc <code>.rdc</code> 文件。</p>
+</blockquote>
+<p><img src="https://img.floraison.io/2026-12-31_1.png" alt="DDI-CaptureFramework Scheme A+ 总体架构图"></p>
+<hr>
+<h2 id="目录"><a href="#目录" class="headerlink" title="目录"></a>目录</h2><ol>
+<li><a href="#%E4%B8%80%E5%89%8D%E7%BD%AE%E7%9F%A5%E8%AF%86%E8%A1%A5%E5%85%A8%E7%90%86%E8%A7%A3-windows-%E5%9B%BE%E5%BD%A2%E6%A0%88%E4%B8%8E-wddm-%E7%94%A8%E6%88%B7%E6%80%81%E9%A9%B1%E5%8A%A8">前置知识补全：理解 Windows 图形栈与 WDDM 用户态驱动</a></li>
+<li><a href="#%E4%BA%8C%E9%A1%B9%E7%9B%AE%E5%85%A8%E6%99%AF%E4%B8%8E%E5%B7%A5%E7%A8%8B%E7%BB%84%E7%BB%87">项目全景与工程组织</a></li>
+<li><a href="#%E4%B8%89%E6%A0%B8%E5%BF%83%E5%8E%9F%E7%90%86%E4%B8%80%E9%9B%B6%E9%A2%9D%E5%A4%96-dll-%E7%9A%84%E5%8D%95-umd-%E8%9E%8D%E5%90%88%E4%B8%8E%E5%AE%89%E5%85%A8%E6%8E%A5%E5%85%A5">核心原理（一）：零额外 DLL 的单 UMD 融合与安全接入</a></li>
+<li><a href="#%E5%9B%9B%E6%A0%B8%E5%BF%83%E5%8E%9F%E7%90%86%E4%BA%8Cwddm-26-ddi-%E6%8B%A6%E6%88%AA%E7%9A%84%E4%BA%94%E5%A4%A7%E5%85%B3%E9%94%AE%E6%8A%80%E5%B7%A7">核心原理（二）：WDDM 2.6 DDI 拦截的五大关键技巧</a></li>
+<li><a href="#%E4%BA%94%E6%A0%B8%E5%BF%83%E5%8E%9F%E7%90%86%E4%B8%89dxbc-%E5%AD%97%E8%8A%82%E7%A0%81%E9%80%86%E5%90%91%E6%81%A2%E5%A4%8D%E4%B8%8E-inputlayout-%E8%AF%AD%E4%B9%89%E9%87%8D%E5%BB%BA">核心原理（三）：DXBC 字节码逆向恢复与 InputLayout 语义重建</a></li>
+<li><a href="#%E5%85%AD%E6%A0%B8%E5%BF%83%E5%8E%9F%E7%90%86%E5%9B%9B%E7%83%AD%E8%A7%A6%E5%8F%91%E5%88%9D%E5%A7%8B%E7%8A%B6%E6%80%81%E9%87%8D%E5%BB%BA%E4%B8%8E%E9%9B%B6%E5%81%9C%E9%A1%BF-mapunmap-%E5%B7%AE%E5%88%86">核心原理（四）：热触发初始状态重建与零停顿 Map&#x2F;Unmap 差分</a></li>
+<li><a href="#%E4%B8%83%E6%A0%B8%E5%BF%83%E5%8E%9F%E7%90%86%E4%BA%94%E8%B7%A8%E8%BF%9B%E7%A8%8B-32-mib-%E7%8E%AF%E5%BD%A2%E7%BC%93%E5%86%B2%E5%8D%B8%E8%BD%BD%E4%B8%8E%E5%8E%9F%E7%94%9F-rdc-%E7%BC%96%E7%A0%81">核心原理（五）：跨进程 32 MiB 环形缓冲卸载与原生 <code>.rdc</code> 编码</a></li>
+<li><a href="#%E5%85%AB%E6%8E%A7%E5%88%B6%E9%9D%A2%E9%80%9A%E7%94%A8%E5%90%AF%E5%8A%A8%E5%99%A8%E4%B8%8E%E9%97%AD%E7%8E%AF%E9%AA%8C%E8%AF%81%E4%BD%93%E7%B3%BB">控制面、通用启动器与闭环验证体系</a></li>
+<li><a href="#%E4%B9%9D%E6%9E%B6%E6%9E%84%E6%9D%83%E8%A1%A1%E5%B7%B2%E7%9F%A5%E8%BE%B9%E7%95%8C%E4%B8%8E%E6%BC%94%E8%BF%9B%E6%96%B9%E5%90%91">架构权衡、已知边界与演进方向</a></li>
+</ol>
+<hr>
+<h2 id="一、前置知识补全：理解-Windows-图形栈与-WDDM-用户态驱动"><a href="#一、前置知识补全：理解-Windows-图形栈与-WDDM-用户态驱动" class="headerlink" title="一、前置知识补全：理解 Windows 图形栈与 WDDM 用户态驱动"></a>一、前置知识补全：理解 Windows 图形栈与 WDDM 用户态驱动</h2><p>在深入代码之前，我们先补齐阅读本项目所需的四个关键底层背景知识。如果你此前只写过应用层的 Direct3D 11 代码，这一节会帮你打通从 <code>ID3D11DeviceContext::DrawIndexed</code> 到 GPU 硬件执行之间的“黑盒”。</p>
+<h3 id="1-1-一条-DrawCall-在-Windows-上的完整旅行"><a href="#1-1-一条-DrawCall-在-Windows-上的完整旅行" class="headerlink" title="1.1 一条 DrawCall 在 Windows 上的完整旅行"></a>1.1 一条 DrawCall 在 Windows 上的完整旅行</h3><p>从 Windows Vista 引入 <strong>WDDM（Windows Display Driver Model）</strong> 以来，Direct3D 驱动被严格拆分为<strong>用户态驱动（UMD）</strong>与<strong>内核态驱动（KMD）</strong>两层：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">    App[&quot;应用程序 / 游戏进程 (ID3D11Device / IDXGISwapChain)&quot;]</span><br><span class="line">    Runtime[&quot;Windows 图形运行时 Ring 3 (d3d11.dll + dxgi.dll)&quot;]</span><br><span class="line">    UMD_Dispatch[&quot;NVIDIA 分发器 UMD Ring 3 (nvldumdx.dll)&quot;]</span><br><span class="line">    UMD_Core[&quot;NVIDIA 真正实现 UMD Ring 3 (nvwgf2umx.dll / nvd3dumx.dll)&quot;]</span><br><span class="line">    Thunks[&quot;gdi32 / win32u D3DKMT Thunks (Ring 3 -&gt; Ring 0)&quot;]</span><br><span class="line">    DXGKRNL[&quot;DirectX 图形内核子系统 Ring 0 (dxgkrnl.sys: VidMm + VidSch)&quot;]</span><br><span class="line">    KMD[&quot;NVIDIA 内核微端口驱动 Ring 0 (nvlddmkm.sys)&quot;]</span><br><span class="line">    GPU[&quot;NVIDIA GPU 硬件执行引擎&quot;]</span><br><span class="line"></span><br><span class="line">    App --&gt; Runtime</span><br><span class="line">    Runtime -- &quot;WDDM DDI 函数表 (D3DWDDM2_6DDI_DEVICEFUNCS)&quot; --&gt; UMD_Dispatch</span><br><span class="line">    UMD_Dispatch -- &quot;转发 OpenAdapter10_2 等导出&quot; --&gt; UMD_Core</span><br><span class="line">    UMD_Core -- &quot;构建硬件 Command Buffer 并调用 pfnRenderCb&quot; --&gt; Thunks</span><br><span class="line">    Thunks --&gt; DXGKRNL</span><br><span class="line">    DXGKRNL --&gt; KMD</span><br><span class="line">    KMD --&gt; GPU</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>运行时层（<code>d3d11.dll</code> &#x2F; <code>dxgi.dll</code>）</strong>：负责面向开发者的 COM 接口封装、参数校验、状态镜像、Deferred Context（延迟上下文）模拟、以及跨显卡（MSHybrid）协调。</li>
+<li><strong>用户态驱动层（UMD）</strong>：以普通 DLL 形式被 <code>d3d11.dll</code> 加载到<strong>每个使用 Direct3D 的应用程序进程中</strong>。它接收运行时翻译后的底层 <strong>DDI（Device Driver Interface）</strong> 调用，将高级着色器字节码（DXBC）编译为 GPU 机器码（SASS），并把绘制命令编码为硬件命令缓冲区（DMA Buffer）。</li>
+<li><strong>内核态层（<code>dxgkrnl.sys</code> + <code>nvlddmkm.sys</code>）</strong>：运行在 Ring 0，负责 GPU 上下文切换、虚拟显存分页（VidMm）、命令队列调度（VidSch）以及硬件中断处理。</li>
+</ul>
+<h3 id="1-2-API-层-vs-DDI-层：本质差异在哪里？"><a href="#1-2-API-层-vs-DDI-层：本质差异在哪里？" class="headerlink" title="1.2 API 层 vs DDI 层：本质差异在哪里？"></a>1.2 API 层 vs DDI 层：本质差异在哪里？</h3><p>传统截帧工具（如 RenderDoc）拦截的是 <strong>API 层</strong>（COM 虚表 Hook），而 DCF 拦截的是 <strong>DDI 层</strong>。两者在设计哲学上有巨大差异：</p>
+<table>
+<thead>
+<tr>
+<th align="left">对比维度</th>
+<th align="left">D3D11 API 层（<code>d3d11.dll</code> 之上）</th>
+<th align="left">WDDM DDI 层（<code>d3d11.dll</code> 之下）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>接口形态</strong></td>
+<td align="left">面向对象 COM 接口（<code>ID3D11Device</code>、<code>ID3D11Buffer</code>）</td>
+<td align="left">纯 C 函数指针表（<code>D3DWDDM2_6DDI_DEVICEFUNCS</code>、<code>DXGI1_6_1_DDI_BASE_FUNCTIONS</code>）</td>
+</tr>
+<tr>
+<td align="left"><strong>对象内存管理</strong></td>
+<td align="left">驱动&#x2F;运行时内部堆分配，返回引用计数接口指针</td>
+<td align="left"><strong>两阶段预分配</strong>：运行时先调 <code>pfnCalcPrivate*Size</code> 询问字节数，由运行时分配一块连续内存，再把指针通过 <code>hResource.pDrvPrivate</code> 交给驱动就地构造</td>
+</tr>
+<tr>
+<td align="left"><strong>错误处理</strong></td>
+<td align="left">函数直接返回 <code>HRESULT</code></td>
+<td align="left">大多数 <code>Create*</code> &#x2F; <code>Draw*</code> DDI 返回 **<code>VOID</code>**！驱动出错时通过回调函数 <code>pfnSetErrorCb(hRTCoreLayer, hr)</code> 异步通知运行时</td>
+</tr>
+<tr>
+<td align="left"><strong>Shader 输入</strong></td>
+<td align="left">完整的 <strong>DXBC 容器</strong>（含 <code>RDEF</code>、<code>ISGN</code>、<code>OSGN</code>、<code>SHEX</code>、调试信息）</td>
+<td align="left">剥离后的裸指令流指针 <code>const UINT* pCode</code> + 无语义名的数字签名结构体</td>
+</tr>
+<tr>
+<td align="left"><strong>InputLayout</strong></td>
+<td align="left">包含 HLSL 语义名（如 <code>&quot;POSITION&quot;</code>, <code>&quot;TEXCOORD&quot;</code>）</td>
+<td align="left"><strong>没有语义字符串</strong>！仅包含数字寄存器编号 <code>InputRegister</code></td>
+</tr>
+<tr>
+<td align="left"><strong>拦截隐蔽性</strong></td>
+<td align="left">需注入额外 DLL、修改 IAT&#x2F;Detours 或包装 COM 对象</td>
+<td align="left">位于系统正常的 UMD 加载路径，进程模块列表可与原生驱动完全一致</td>
+</tr>
+</tbody></table>
+<h3 id="1-3-UserModeDriverName-与-NVIDIA-的双层-UMD-结构"><a href="#1-3-UserModeDriverName-与-NVIDIA-的双层-UMD-结构" class="headerlink" title="1.3 UserModeDriverName 与 NVIDIA 的双层 UMD 结构"></a>1.3 <code>UserModeDriverName</code> 与 NVIDIA 的双层 UMD 结构</h3><p>Windows 如何知道该为某块显卡加载哪个 UMD DLL？答案藏在注册表显示设备类键下：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">HKLM\SYSTEM\CurrentControlSet\Control\Class\&#123;4d36e968-e325-11ce-bfc1-08002be10318&#125;\000X</span><br><span class="line">  └── UserModeDriverName (REG_MULTI_SZ)</span><br><span class="line">        ├── Slot [0] : ...\nvldumdx.dll   &lt;-- Direct3D 9</span><br><span class="line">        ├── Slot [1] : ...\nvldumdx.dll   &lt;-- Direct3D 10</span><br><span class="line">        ├── Slot [2] : ...\nvldumdx.dll   &lt;-- Direct3D 11  ★ DCF 仅替换此槽位！</span><br><span class="line">        └── Slot [3] : ...\nvldumdx.dll   &lt;-- Direct3D 12</span><br></pre></td></tr></table></figure>
+
+<p>NVIDIA 现代驱动采用了一种独特的<strong>“薄分发器 + 厚实现体”双层架构</strong>：</p>
+<ol>
+<li>注册表里四个槽位指向的都是 <code>nvldumdx.dll</code>（NVIDIA Loader UMD）。</li>
+<li><code>nvldumdx.dll</code> 自身并不包含图形渲染驱动代码；它在首次被调用 <code>OpenAdapter10_2</code> &#x2F; <code>OpenAdapter12</code> 时，才从同级 DriverStore 目录加载真正的渲染驱动 **<code>nvwgf2umx.dll</code>**（以及着色器编译器 <code>nvgpucomp64.dll</code>、<code>NvMemMapStoragex.dll</code>），并通过未公开的 <code>SetDependencyInfo</code> 把依赖句柄注入进去。</li>
+</ol>
+<p>正是这个架构，为 DCF 的 <strong>Scheme A+（单 DLL 融合直连方案）</strong> 创造了绝佳条件：<strong>用我们自己编译的 <code>nvldumdx.dll</code> 直接替代官方分发器，跳过官方 <code>nvldumdx.dll</code>，直接加载官方带数字签名的 <code>nvwgf2umx.dll</code><strong>！这样目标进程中加载的模块名称与数量（<code>nvldumdx.dll</code> + <code>nvwgf2umx.dll</code>）与原厂驱动一模一样，真正实现</strong>零额外 DLL（Zero Extra DLLs）</strong>。</p>
+<h3 id="1-4-热触发截帧（Mid-Stream-Capture）的“初始状态”难题"><a href="#1-4-热触发截帧（Mid-Stream-Capture）的“初始状态”难题" class="headerlink" title="1.4 热触发截帧（Mid-Stream Capture）的“初始状态”难题"></a>1.4 热触发截帧（Mid-Stream Capture）的“初始状态”难题</h3><p>如果一个游戏已经运行了 30 分钟，你在第 2726 帧按下 <code>F12</code> 触发截帧，此时渲染这一帧所依赖的<strong>网格顶点缓冲、贴图、常量缓冲、RenderTarget、Shader 和管线绑定状态</strong>早在几分钟前就已经创建并写入显存了。</p>
+<p>为了让 RenderDoc 在离线环境完整重放（Replay）这一帧，截帧框架必须在 <code>.rdc</code> 文件里做到三件事：</p>
+<ol>
+<li><strong>依赖追踪（Dependency Tracking）</strong>：只导出这一帧实际引用到的资源、View、Shader、状态对象，按严格拓扑顺序重放创建。</li>
+<li><strong>帧首状态重建（Initial State Reconstruction）</strong>：准确还原每个在帧前就已存在的资源在<strong>帧开始那一刻（Present N 刚结束时）</strong>的显存内容，且不能被本帧后续的 Draw&#x2F;Clear&#x2F;Copy 覆盖掉。</li>
+<li><strong>帧内命令序列化（Command Stream Recording）</strong>：忠实记录从 Present N 到 Present N+1 之间的所有状态变更、Draw&#x2F;Dispatch、Map&#x2F;Unmap 和 Copy 指令。</li>
+</ol>
+<hr>
+<h2 id="二、项目全景与工程组织"><a href="#二、项目全景与工程组织" class="headerlink" title="二、项目全景与工程组织"></a>二、项目全景与工程组织</h2><h3 id="2-1-目录结构与模块职责"><a href="#2-1-目录结构与模块职责" class="headerlink" title="2.1 目录结构与模块职责"></a>2.1 目录结构与模块职责</h3><p>整个 <code>DDI-CaptureFramework</code> 仓库设计得极为克制且分层清晰，核心源码全部位于 <code>src/</code> 下，按运行边界清晰划分为六大子系统：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br></pre></td><td class="code"><pre><span class="line">DDI-CaptureFramework/</span><br><span class="line">├── CMakeLists.txt                   # C++20 /MT /guard:cf 构建编排与严格依赖隔离</span><br><span class="line">├── src/</span><br><span class="line">│   ├── common/                      # 跨进程共享契约（纯头文件）</span><br><span class="line">│   │   ├── ipc_protocol.h           # DcfSharedControl &amp; 32MiB DcfDataRingHeader 内存布局</span><br><span class="line">│   │   ├── process_filter.h         # OS 关键进程硬黑名单、白名单/通配符判定</span><br><span class="line">│   │   ├── paths.h                  # 动态定位仓库根与默认 captures 输出目录</span><br><span class="line">│   │   └── logging.h                # OutputDebugStringA + 按级别落盘日志</span><br><span class="line">│   ├── proxy/                       # 单融合 UMD 入口层 -&gt; 编译为 nvldumdx.dll</span><br><span class="line">│   │   ├── dllmain.cpp              # Loader-Lock 安全的极简 DllMain</span><br><span class="line">│   │   ├── nvldumdx.def             # 精准对齐官方 11 个导出符号与序号 (@1..@11)</span><br><span class="line">│   │   └── proxy_exports.cpp        # 直连 nvwgf2umx.dll、NvDependencyInfo 注入、只读过滤判定</span><br><span class="line">│   ├── capture/                     # 纯驱动原生 DDI11 捕获引擎（静态链接进 nvldumdx.dll）</span><br><span class="line">│   │   ├── ddi11_headers.h          # WDDM 2.6 WDK 头文件封装与 DDI-&gt;API 位掩码/枚举翻译</span><br><span class="line">│   │   ├── ddi11_adapter.cpp        # Adapter 钩子：版本封顶、屏蔽硬件命令列表、CreateDevice</span><br><span class="line">│   │   ├── ddi11_state.h/.cpp       # 句柄透明 Side-Map、全局注册表、InputLayout 语义解析</span><br><span class="line">│   │   ├── ddi11_initstate.cpp      # 驱动原生 Staging 读回、CoFW 与 CaptureEnd 延迟快照</span><br><span class="line">│   │   ├── ddi11_device_hooks.cpp   # 90+ D3D11/DXGI DDI 钩子、MSHybrid 探测、Map 影子差分</span><br><span class="line">│   │   ├── ddi11_frame_builder.cpp  # 严格拓扑排序的 RDC 流式拼装器</span><br><span class="line">│   │   ├── dxbc_recover.cpp         # SEH 逆向扫描恢复 DXBC、合成器与微软魔改 MD5 实现</span><br><span class="line">│   │   ├── ipc_client.cpp           # 进程内控制面心跳注册与热键触发轮询</span><br><span class="line">│   │   └── ring_client.cpp          # 32 MiB 共享内存环形队列生产者客户端</span><br><span class="line">│   ├── rdc/                         # RenderDoc v1.2 / D3D11 v0x14 无依赖编码器</span><br><span class="line">│   │   ├── d3d11_chunks.h           # 1:1 对齐 RenderDoc 的 Chunk ID 与资源类型枚举</span><br><span class="line">│   │   ├── d3d11_chunk_writer.cpp   # D3D11 各类 Create/State/Draw/InitialState 二进制编码</span><br><span class="line">│   │   ├── rdc_stream.cpp           # 64 字节对齐 ByteStream、ScopedRdcChunk、DXGI 格式计算</span><br><span class="line">│   │   └── rdc_writer.cpp           # 1 MiB Ping-Pong LZ4 流式压缩写入器（仅链接至进程外！）</span><br><span class="line">│   ├── ctl/                         # 命令行控制面与进程外 LZ4 消费端 -&gt; dcf_ctl.exe</span><br><span class="line">│   │   ├── dcf_ctl.cpp              # daemon/status/mode/allow/list/capture CLI 与 F12 热键</span><br><span class="line">│   │   └── ring_sink.cpp            # 后台消费线程：抽干 32 MiB 环形队列 -&gt; 压缩写盘</span><br><span class="line">│   └── launcher/                    # 通用 Win32 图形启动器 -&gt; dcf_launcher.exe</span><br><span class="line">│       ├── launcher_app.cpp         # Win32 UI、就绪状态横幅、进程列表与 FPS 监控</span><br><span class="line">│       ├── control_host.cpp         # 内嵌共享内存控制面与 CaptureRingSink</span><br><span class="line">│       ├── env_monitor.cpp          # GPU/注册表健康检查、0-Extra-DLL 实时审计、GPU 偏好守卫</span><br><span class="line">│       └── launcher_config.cpp      # 目标预设 INI 管理</span><br><span class="line">├── scripts/                         # 注册表部署与防变砖安全脚本</span><br><span class="line">│   ├── backup_reg.ps1               # 备份原厂 UserModeDriverName（JSON + REG）</span><br><span class="line">│   ├── enable_proxy.ps1             # iGPU 护栏校验、仅改 Slot[2]、PnP 热重载 NVIDIA 显卡</span><br><span class="line">│   ├── disable_proxy.ps1            # 还原原厂注册表并热重载</span><br><span class="line">│   └── install_boot_rollback.ps1    # 注册 SYSTEM 开机计划任务 DCF_BootRestoreUMD</span><br><span class="line">├── third_party/lz4/                 # LZ4 压缩源码（严格限制不进入 nvldumdx.dll）</span><br><span class="line">└── tests/                           # 单元测试、D3D11 示例与无头 RenderDoc 回放校验</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-2-构建系统中的“洁癖级”依赖隔离"><a href="#2-2-构建系统中的“洁癖级”依赖隔离" class="headerlink" title="2.2 构建系统中的“洁癖级”依赖隔离"></a>2.2 构建系统中的“洁癖级”依赖隔离</h3><p>打开 <code>CMakeLists.txt</code>，你会立刻发现作者对目标进程依赖边界的极致控制——这是整个 <strong>Scheme A+</strong> 能够成立的工程基石：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line">    subgraph InProcess[&quot;目标游戏进程内部 (Zero Extra DLLs)&quot;]</span><br><span class="line">        NV[&quot;nvldumdx.dll (仅导入 KERNEL32 &amp; ADVAPI32)&quot;]</span><br><span class="line">        CAP[&quot;ddi11_capture_static (静态库, WDK d3d10umddi.h)&quot;]</span><br><span class="line">        CHK[&quot;dcf_chunks_static (dxbc_recover + rdc_stream + chunk_writer / 零 LZ4 &amp; 零磁盘 I/O)&quot;]</span><br><span class="line">        NV --&gt; CAP</span><br><span class="line">        CAP --&gt; CHK</span><br><span class="line">    end</span><br><span class="line"></span><br><span class="line">    subgraph OutOfProcess[&quot;进程外宿主机 (Host Process)&quot;]</span><br><span class="line">        CTL[&quot;dcf_ctl.exe (CLI 控制器 + 热键守护)&quot;]</span><br><span class="line">        LCH[&quot;dcf_launcher.exe (Win32 GUI 启动器)&quot;]</span><br><span class="line">        LCORE[&quot;dcf_launcher_core&quot;]</span><br><span class="line">        RDCIO[&quot;dcf_rdc_io_static (lz4.c + rdc_writer.cpp)&quot;]</span><br><span class="line">        CTL --&gt; RDCIO</span><br><span class="line">        LCH --&gt; LCORE</span><br><span class="line">        LCORE --&gt; RDCIO</span><br><span class="line">        RDCIO --&gt; CHK</span><br><span class="line">    end</span><br><span class="line"></span><br><span class="line">    NV -. &quot;32 MiB Shared Memory Ring (Local\DcfDataRing_v1)&quot; .-&gt; CTL</span><br><span class="line">    NV -. &quot;32 MiB Shared Memory Ring (Local\DcfDataRing_v1)&quot; .-&gt; LCH</span><br></pre></td></tr></table></figure>
+
+<p>注意 <code>CMakeLists.txt</code> 中的三个硬核编译选项：</p>
+<ol>
+<li><strong>强制静态链接 CRT（<code>/MT</code>）</strong>：<code>set(CMAKE_MSVC_RUNTIME_LIBRARY &quot;MultiThreaded$&lt;$&lt;CONFIG:Debug&gt;:Debug&gt;&quot;)</code>，杜绝 <code>nvldumdx.dll</code> 依赖 <code>vcruntime140.dll</code> 或 <code>msvcp140.dll</code>，避免在缺少特定运行库或严格沙箱的进程中加载失败。</li>
+<li><strong>启用控制流防护（<code>/guard:cf</code> + <code>/GUARD:CF</code>）</strong>：Windows 现代进程（如受 CFG 保护的 UWP、浏览器或反作弊游戏）要求所有加载的 UMD 模块支持 Control Flow Guard，否则可能拒绝加载或触发异常。</li>
+<li><strong>静默剥离重型依赖</strong>：RDC 序列化被一分为二——纯内存编码部分放进 <code>dcf_chunks_static</code> 静态编入 <code>nvldumdx.dll</code>；而 <code>lz4.c</code> 和磁盘文件写入（<code>rdc_writer.cpp</code>）被隔离在 <code>dcf_rdc_io_static</code>，**只链接到进程外的 <code>dcf_ctl.exe</code> 和 <code>dcf_launcher.exe</code><strong>。最终 <code>nvldumdx.dll</code> 的导入表（IAT）干净到</strong>只有 <code>KERNEL32.dll</code> 和 <code>ADVAPI32.dll</code>**。</li>
+</ol>
+<hr>
+<h2 id="三、核心原理（一）：零额外-DLL-的单-UMD-融合与安全接入"><a href="#三、核心原理（一）：零额外-DLL-的单-UMD-融合与安全接入" class="headerlink" title="三、核心原理（一）：零额外 DLL 的单 UMD 融合与安全接入"></a>三、核心原理（一）：零额外 DLL 的单 UMD 融合与安全接入</h2><h3 id="3-1-直连-nvwgf2umx-dll：绕过原厂-nvldumdx-dll-的秘密"><a href="#3-1-直连-nvwgf2umx-dll：绕过原厂-nvldumdx-dll-的秘密" class="headerlink" title="3.1 直连 nvwgf2umx.dll：绕过原厂 nvldumdx.dll 的秘密"></a>3.1 直连 <code>nvwgf2umx.dll</code>：绕过原厂 <code>nvldumdx.dll</code> 的秘密</h3><p>传统的 UMD Proxy 做法是：写一个 <code>nvldumdx_proxy.dll</code>，再去 <code>LoadLibrary</code> 原厂的 <code>nvldumdx.dll</code>，然后原厂再加载 <code>nvwgf2umx.dll</code>；如果再把捕获引擎单独做成 <code>ddi11_capture.dll</code>，目标进程就会平白多出两个可疑模块。</p>
+<p>DCF 的 <strong>Scheme A+</strong> 彻底推翻了这种链式代理：</p>
+<ol>
+<li>我们的二进制文件就叫 **<code>nvldumdx.dll</code>**，静态链接了整个捕获引擎。</li>
+<li>在 <code>src/proxy/proxy_exports.cpp</code> 中，它**完全不加载原厂 <code>nvldumdx.dll</code>**，而是直接定位 NVIDIA 的 <code>DriverStore</code> 目录，按原厂完全相同的协议初始化并加载核心驱动：<ul>
+<li>先加载 <code>nvgpucomp64.dll</code>（着色器编译器）和 <code>NvMemMapStoragex.dll</code>；</li>
+<li>组装一个严格对齐的 64 字节结构体 **<code>NvDependencyInfo</code>**（版本号 <code>0x00010000</code>）；</li>
+<li>加载官方签名的 <code>nvwgf2umx.dll</code>（遇到 DX9 调用时按需加载 <code>nvd3dumx.dll</code>），并立即调用其导出的 <code>SetDependencyInfo(&amp;g_depInfo)</code>；</li>
+<li>通过 <code>src/proxy/nvldumdx.def</code> 完整导出原厂 <code>nvldumdx.dll</code> 的全部 11 个符号（含 <code>OpenAdapter10_2</code>、<code>NVAPI_Thunk</code>、<code>NVDEV_Thunk</code>、<code>NVENCODEAPI_Thunk</code>、<code>useCFGModules</code>、<code>getNvldumdHeapFunctionTable</code> 等）。</li>
+</ul>
+</li>
+</ol>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// src/proxy/proxy_exports.cpp (lines 40-52)</span></span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">NvDependencyInfo</span> &#123;</span><br><span class="line">    <span class="type">uint32_t</span> version;          <span class="comment">// 0x00010000u</span></span><br><span class="line">    <span class="type">uint32_t</span> structSize;       <span class="comment">// 0x40u (64)</span></span><br><span class="line">    HMODULE  hNvldumd;         <span class="comment">// our nvldumdx.dll module</span></span><br><span class="line">    HMODULE  hNvGpuComp64;     <span class="comment">// &lt;DriverStoreDir&gt;\nvgpucomp64.dll</span></span><br><span class="line">    HMODULE  hNvMessageBus;    <span class="comment">// optional</span></span><br><span class="line">    HMODULE  hNvCamera;        <span class="comment">// optional</span></span><br><span class="line">    HMODULE  hNvPresent;       <span class="comment">// optional</span></span><br><span class="line">    HMODULE  hNvMemMapStorage; <span class="comment">// &lt;DriverStoreDir&gt;\NvMemMapStoragex.dll</span></span><br><span class="line">    <span class="type">uint64_t</span> reserved;         <span class="comment">// 0</span></span><br><span class="line">&#125;;</span><br><span class="line"><span class="built_in">static_assert</span>(<span class="built_in">sizeof</span>(NvDependencyInfo) == <span class="number">64</span>, <span class="string">&quot;NvDependencyInfo must be 64 bytes&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>细节亮点</strong>：<code>nvldumdx.dll</code> 如何找到真实的 <code>DriverStore</code> 目录？</p>
+<ol>
+<li>优先读取同目录下的伴随文件 <code>nvldumdx_orig_path.txt</code>（由 <code>enable_proxy.ps1</code> 自动写入）；</li>
+<li><strong>自愈回退（Self-Healing Fallback）</strong>：如果伴随文件丢失，它会去读取注册表中未被修改的 <strong>Slot <code>[0]</code>（DX9 槽位）</strong>，提取目录并校验 <code>nvwgf2umx.dll</code> 是否存在！即使伴随文件误删，系统也不会崩溃。</li>
+</ol>
+</blockquote>
+<h3 id="3-2-Loader-Lock-安全与零开销直通"><a href="#3-2-Loader-Lock-安全与零开销直通" class="headerlink" title="3.2 Loader-Lock 安全与零开销直通"></a>3.2 Loader-Lock 安全与零开销直通</h3><p>在 Windows 中，<code>DllMain</code> 运行在系统全局 <strong>Loader Lock</strong> 之下——在里面调用 <code>LoadLibrary</code>、注册表 API 或复杂 IPC 极易引发死锁。因此 <code>src/proxy/dllmain.cpp</code> 极度精简：只在 <code>DLL_PROCESS_ATTACH</code> 时保存模块句柄并调用 <code>DisableThreadLibraryCalls</code>，所有真实驱动的加载全部延迟到首次 <code>OpenAdapter*</code> 调用时，通过线程安全的 <strong><code>InitOnceExecuteOnce</code></strong> 懒初始化。</p>
+<p>更重要的是，当系统里任何非目标进程（如浏览器、系统组件或黑名单进程）调用 <code>OpenAdapter10_2</code> 时，DCF 必须保证<strong>零开销直通（Zero-Overhead Raw Passthrough）</strong>：</p>
+<ol>
+<li><code>QuerySharedControlState</code> 以<strong>只读权限（<code>FILE_MAP_READ</code>）</strong>映射共享内存 <code>Local\DcfSharedCtl_v1</code>。</li>
+<li><strong>一个极容易踩坑的 x64 底层陷阱</strong>：代码注释里特意强调了——在 <code>FILE_MAP_READ</code> 只读页面上**绝对不能用 <code>InterlockedCompareExchange</code>**（其底层指令 <code>LOCK CMPXCHG</code> 即便比较失败也会执行写周期，直接触发 Access Violation 崩溃！），而是利用 x64 上对齐 32 位读天然原子的特性，使用纯 <code>volatile</code> 读取 <code>ctl-&gt;mode</code> 和 <code>ctl-&gt;logLevel</code>。</li>
+<li>双层过滤防线（<code>src/common/process_filter.h</code>）：<ul>
+<li><strong>OS 关键进程硬黑名单（<code>IsHardOsBlacklisted</code>）</strong>：<code>dwm.exe</code>、<code>csrss.exe</code>、<code>winlogon.exe</code>、<code>explorer.exe</code>、<code>lsass.exe</code> 等 29 个关键进程在任何模式下均强制直通。</li>
+<li><strong>白名单模式（默认） &#x2F; 通配符模式</strong>：通配符模式下仍会自动跳过 <code>devenv.exe</code>、<code>code.exe</code>、<code>qrenderdoc.exe</code>、<code>dcf_launcher.exe</code> 等开发&#x2F;诊断工具。</li>
+<li>未命中的进程直接返回原厂 <code>g_dx1x.OpenAdapter10_2(pArgs)</code> 的结果，<strong>不替换任何 DDI 函数指针，运行时性能损耗严格为 0</strong>。</li>
+</ul>
+</li>
+</ol>
+<h3 id="3-3-多重防“黑屏-变砖”安全机制"><a href="#3-3-多重防“黑屏-变砖”安全机制" class="headerlink" title="3.3 多重防“黑屏&#x2F;变砖”安全机制"></a>3.3 多重防“黑屏&#x2F;变砖”安全机制</h3><p>修改显卡 UMD 注册表历来是高风险操作（一旦 <code>dwm.exe</code> 加载 UMD 失败就可能黑屏）。DCF 在脚本层与启动器层构建了四道安全护栏：</p>
+<ol>
+<li>**只改 Slot <code>[2]</code>**：DX9&#x2F;10&#x2F;12 与内核驱动 <code>nvlddmkm.sys</code> 以及 <code>DriverStore</code> 原厂文件丝毫不碰。</li>
+<li><strong>iGPU &#x2F; MSHybrid 护栏（<code>scripts/enable_proxy.ps1</code>）</strong>：默认检测是否存在活跃的非 NVIDIA 核显（确保 <code>dwm.exe</code> 跑在核显上）；若无核显则拒绝开启（除非显式传入 <code>-AllowSingleGpu</code>）。</li>
+<li><strong>无重启 PnP 热重载</strong>：修改注册表后，<code>dxgkrnl.sys</code> 不会立刻感知变更；脚本通过 <code>Disable-PnpDevice</code> &#x2F; <code>Enable-PnpDevice</code> <strong>仅重启 NVIDIA 独显设备（<code>VEN_10DE</code>）</strong>，核显桌面连闪烁都不会出现，几百毫秒内生效。</li>
+<li><strong>开机自愈计划任务（<code>DCF_BootRestoreUMD</code>）</strong>：以 <code>SYSTEM</code> 权限注册开机启动任务，每次重启自动执行 <code>disable_proxy.ps1</code> 恢复原厂注册表，彻底杜绝意外断电导致的启动异常。</li>
+</ol>
+<hr>
+<h2 id="四、核心原理（二）：WDDM-2-6-DDI-拦截的五大关键技巧"><a href="#四、核心原理（二）：WDDM-2-6-DDI-拦截的五大关键技巧" class="headerlink" title="四、核心原理（二）：WDDM 2.6 DDI 拦截的五大关键技巧"></a>四、核心原理（二）：WDDM 2.6 DDI 拦截的五大关键技巧</h2><p>当目标进程命中过滤规则后，<code>OpenAdapter10_2</code> 会调用 <code>dcf::AttachAdapter10_2</code>，正式进入 <code>src/capture/</code> 捕获引擎。下面这五个技巧，是把“理论可行的 DDI 拦截”打磨到能稳定截获真实商业游戏（仓库 <code>captures/</code> 中已有《少女前线2：追放》与《塔罗斯法则》的真实 <code>.rdc</code> 截帧）的核心所在。</p>
+<h3 id="4-1-技巧一：DDI-版本封顶与动态函数表重定位保护"><a href="#4-1-技巧一：DDI-版本封顶与动态函数表重定位保护" class="headerlink" title="4.1 技巧一：DDI 版本封顶与动态函数表重定位保护"></a>4.1 技巧一：DDI 版本封顶与动态函数表重定位保护</h3><p>Windows 11 上的现代 NVIDIA 驱动支持 WDDM 2.7 &#x2F; 3.0 &#x2F; 3.1 &#x2F; 3.2 等多个 D3D11 DDI 版本，不同版本的函数表结构体布局各不相同。DCF 用了极为巧妙的<strong>版本协商封顶（<code>Hook_GetSupportedVersions</code>）</strong>：</p>
+<ul>
+<li>当 <code>d3d11.dll</code> 询问驱动支持哪些 DDI 版本时，过滤掉所有大于 WDDM 2.6（<code>D3DWDDM2_6_DDI_MINOR_VERSION</code>）的 D3D11 DDI 版本号，确保系统始终精确协商到 **<code>D3DWDDM2_6DDI_DEVICEFUNCS</code> + <code>DXGI1_6_1_DDI_BASE_FUNCTIONS</code> + <code>D3DWDDM2_6DDI_CORELAYER_DEVICECALLBACKS</code>**。</li>
+</ul>
+<p>此外，D3D11 DDI 允许驱动在运行期间通过 <code>pfnRelocateDeviceFuncs</code> 动态更换或移动自己的函数指针表（NVIDIA 驱动常借此根据当前管线状态切换不同的快速路径）。如果不处理，驱动会把我们的钩子全部覆盖掉！DCF 在 <code>Hook_RelocateDeviceFuncs</code> 中把<strong>自己的备份表 <code>&amp;dev-&gt;origFuncs</code></strong> 交给 NVIDIA 去更新，而把运行时持有的 <code>pNewFuncs</code> 重新刷上我们的钩子——完美化解动态表覆写问题。</p>
+<h3 id="4-2-技巧二：降维打击-Deferred-Context（多线程命令列表）"><a href="#4-2-技巧二：降维打击-Deferred-Context（多线程命令列表）" class="headerlink" title="4.2 技巧二：降维打击 Deferred Context（多线程命令列表）"></a>4.2 技巧二：降维打击 Deferred Context（多线程命令列表）</h3><p>在 D3D11 中，大型游戏经常使用多个线程通过 <strong>Deferred Context（延迟上下文）</strong> 并行录制 <code>ID3D11CommandList</code>，再在主线程通过 <code>ExecuteCommandList</code> 提交。如果要在 DDI 层拦截硬件 CommandList，复杂度会指数级飙升。</p>
+<p>看看 <code>src/capture/ddi11_adapter.cpp</code> 中 <code>Hook_GetCaps</code> 的神来之笔（仅 5 行代码！）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// src/capture/ddi11_adapter.cpp (lines 61-69)</span></span><br><span class="line"><span class="keyword">if</span> (<span class="built_in">SUCCEEDED</span>(hr) &amp;&amp; pData &amp;&amp;</span><br><span class="line">    pData-&gt;Type == D3D11DDICAPS_THREADING &amp;&amp;</span><br><span class="line">    pData-&gt;pData != <span class="literal">nullptr</span> &amp;&amp;</span><br><span class="line">    pData-&gt;DataSize &gt;= <span class="built_in">sizeof</span>(D3D11DDI_THREADING_CAPS)) &#123;</span><br><span class="line">    <span class="comment">// 屏蔽硬件命令列表能力，同时保留 FREETHREADED 并发资源创建能力！</span></span><br><span class="line">    <span class="keyword">auto</span>* caps = <span class="built_in">static_cast</span>&lt;D3D11DDI_THREADING_CAPS*&gt;(pData-&gt;pData);</span><br><span class="line">    caps-&gt;Caps &amp;= ~(D3D11DDICAPS_COMMANDLISTS | D3D11DDICAPS_COMMANDLISTS_BUILD_2);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><strong>原理剖析</strong>：D3D11 运行时（<code>d3d11.dll</code>）原生内置了软件模拟的 Deferred Context。只要驱动上报“不支持硬件 <code>COMMANDLISTS</code>”（同时保留 <code>FREETHREADED</code> 以不拖慢异步贴图&#x2F;Buffer 加载），<code>d3d11.dll</code> 就会在内部缓存延迟命令列表，并在 <code>ExecuteCommandList</code> 时自动将其<strong>逐条展开回放到我们已 Hook 的 Immediate Context DDI 上</strong>！所有多线程渲染游戏瞬间“透明适配”，几乎零额外代码复杂度。</p>
+<h3 id="4-3-技巧三：句柄透明化（Handle-Transparency）保护-nvapi64-dll"><a href="#4-3-技巧三：句柄透明化（Handle-Transparency）保护-nvapi64-dll" class="headerlink" title="4.3 技巧三：句柄透明化（Handle Transparency）保护 nvapi64.dll"></a>4.3 技巧三：句柄透明化（Handle Transparency）保护 <code>nvapi64.dll</code></h3><p>很多 API&#x2F;DDI 包装框架习惯把驱动句柄 <code>hResource.pDrvPrivate</code> 替换成自己的包装结构体指针，但这在 NVIDIA 生态下非常危险——许多游戏会加载 <code>nvapi64.dll</code>（用于 Reflex、Ansel、DLSS 或私有扩展），<code>nvapi64.dll</code> 会通过 <code>NVAPI_Thunk</code> 直接把未经过我们中转的原始 <code>pDrvPrivate</code> 传进驱动内部，一旦发现指针布局不是 NVIDIA 原厂对象就会立刻崩溃。</p>
+<p>DCF 坚持**绝对不替换 <code>pDrvPrivate</code>**，而是采用 <strong>Side-Map（旁路哈希表）架构</strong>（<code>src/capture/ddi11_state.h</code>）：</p>
+<ul>
+<li><code>DeviceContext</code> 内部用细粒度读写锁 <code>SRWLOCK objLock</code> 保护 9 组双索引表（按 <code>void* pDrvPrivate</code> 和按单调递增 <code>ResourceId</code> 双向索引：<code>resources</code>、<code>views</code>、<code>shaders</code>、<code>inputLayouts</code>、<code>blendStates</code>、<code>depthStates</code>、<code>rastStates</code>、<code>samplers</code>、<code>queries</code>）。</li>
+<li><strong>关键锁纪律</strong>：<code>objLock</code> <strong>绝不跨越真实的 NVIDIA 驱动调用持有</strong>，避免驱动内部回调引发重入死锁。</li>
+</ul>
+<h3 id="4-4-技巧四：DDI-到-API-的隐蔽枚举陷阱与-Typeless-格式提升"><a href="#4-4-技巧四：DDI-到-API-的隐蔽枚举陷阱与-Typeless-格式提升" class="headerlink" title="4.4 技巧四：DDI 到 API 的隐蔽枚举陷阱与 Typeless 格式提升"></a>4.4 技巧四：DDI 到 API 的隐蔽枚举陷阱与 Typeless 格式提升</h3><p>直接阅读 <code>src/capture/ddi11_headers.h</code>，你会看到大量只有真刀真枪踩过坑才会总结出的 DDI&#x2F;API 差异：</p>
+<ol>
+<li><strong>数值碰撞陷阱（<code>0x80</code>）</strong>：在 DDI 层，<code>D3D10_DDI_BIND_PRESENT</code> 是 <code>0x80</code>，而 <code>D3D11_DDI_BIND_UNORDERED_ACCESS</code> 是 <code>0x100</code>；但在 D3D11 API 层，<code>D3D11_BIND_UNORDERED_ACCESS</code> 恰好是 <code>0x80</code>！如果直接透传 <code>BindFlags</code>，所有 SwapChain 后备缓冲都会被错误标记为 UAV，导致 RenderDoc 重放直接创建失败。因此必须逐位翻译（<code>ToD3D11BindFlags</code>）。</li>
+<li><strong>CPU 访问位偏移</strong>：DDI 中 <code>CPU_ACCESS_WRITE = 0x1</code>、<code>READ = 0x2</code>；而 API 中分别是 <code>0x10000</code> 和 <code>0x20000</code>（<code>ToD3D11CpuAccessFlags</code>）。</li>
+<li><strong>Query 枚举分叉</strong>：<code>D3D10DDI_QUERY</code> 在索引 7 之后与 <code>D3D11_QUERY</code> 不再一一对应，同时必须过滤掉 <code>&gt;= 0x40000000</code> 的 NVAPI 私有 Query 和 <code>&gt;= 0x1000</code> 的硬件计数器（<code>ToD3D11Query</code>）。</li>
+<li><strong>MiscFlags 清洗</strong>：去除跨进程共享、显示表面、硬件保护等仅限本机运行时的标记，确保 <code>.rdc</code> 文件在任意机器上都能独立重放。</li>
+<li><strong>Typeless 格式自动提升（<code>NeedsTypelessPromotion</code>）</strong>：如果一个纹理在 DDI 层以具体格式（如 <code>R8G8B8A8_UNORM</code>）创建，但帧内又被某个 View 以不同格式（如 <code>R8G8B8A8_UNORM_SRGB</code>）解释，D3D11 API 严格要求底层资源必须是 <code>*_TYPELESS</code> 族格式。DCF 在生成 <code>.rdc</code> 前会自动扫描所有引用该纹理的 View，按需将其提升为对应的 <code>DXGI_FORMAT_*_TYPELESS</code>。</li>
+</ol>
+<h3 id="4-5-技巧五：笔记本-MSHybrid-Optimus-的三级-Present-边界探测"><a href="#4-5-技巧五：笔记本-MSHybrid-Optimus-的三级-Present-边界探测" class="headerlink" title="4.5 技巧五：笔记本 MSHybrid (Optimus) 的三级 Present 边界探测"></a>4.5 技巧五：笔记本 MSHybrid (Optimus) 的三级 Present 边界探测</h3><p>在台式机直连显示器环境下，<code>IDXGISwapChain::Present</code> 最终会调用 NVIDIA UMD 的 <code>DXGI1_6_1_DDI_BASE_FUNCTIONS::pfnPresent</code> &#x2F; <code>pfnPresent1</code> &#x2F; <code>pfnPresentMultiplaneOverlay</code> &#x2F; <code>pfnBlt</code>。</p>
+<p>但在<strong>双显卡笔记本（Windows 11 MSHybrid &#x2F; NVIDIA Optimus）</strong>上，物理屏幕接在 Intel&#x2F;AMD 核显上，NVIDIA 独显只负责离屏渲染——**<code>dxgi.dll</code> 根本不会调用 NVIDIA 驱动的 <code>pfnPresent</code>！** 如果只 Hook <code>DXGI Present</code>，笔记本上永远收不到帧边界，截帧直接失效。</p>
+<p>DCF 设计了一套极为精妙的<strong>三级 Present 探测机制</strong>（见下文双栏原理图右侧）：</p>
+<ul>
+<li><strong>Tier 1（直连显示）</strong>：Hook <code>pfnPresent</code>、<code>pfnPresent1</code>、<code>pfnPresentMultiplaneOverlay</code>、<code>pfnPresentMultiplaneOverlay1</code> 以及带 <code>Flags.Present</code> 的 <code>pfnBlt</code> &#x2F; <code>pfnBlt1</code>。</li>
+<li><strong>Tier 2（MSHybrid FlipEx 跨显卡拷贝）</strong>：在 <code>Hook_ResourceCopy</code> 和 <code>Hook_ResourceCopyRegion</code> 中，检测是否满足：<code>dst</code> 是跨适配器共享打开的资源（<code>createdViaOpen</code>）、<code>src</code> 是带 <code>BIND_PRESENT</code> 标记的独显后备缓冲候选（<code>isSwapBufferCandidate</code>），**并且当前调用栈源自 <code>dxgi.dll</code>**！<ul>
+<li>如何无锁、超快判断调用者是不是 <code>dxgi.dll</code>？<code>IsCalledFromDxgiDll()</code> 首次读取 <code>dxgi.dll</code> 的 PE 头 <code>OptionalHeader.SizeOfImage</code> 缓存其虚拟地址区间 <code>[base, end)</code> 到原子变量中，随后仅通过 <strong><code>RtlCaptureStackBackTrace(0, 16, frames, nullptr)</code></strong> 检查 16 层返回地址是否落入 <code>[base, end)</code>！</li>
+</ul>
+</li>
+<li><strong>Tier 3（跨适配器 Flush 兜底）</strong>：在部分 MSHybrid 路径中，<code>dxgi.dll</code> 会通过带 <code>D3D11_1DDI_FLUSH_UNLESS_NO_COMMANDS</code> 标志的 <code>pfnFlush</code> 提交帧边界；<code>Hook_Flush</code> 结合 <code>IsCalledFromDxgiDll()</code> 与本帧是否有渲染命令&#x2F;写入 SwapBuffer 候选，精准捕捉该边界。</li>
+</ul>
+<hr>
+<h2 id="五、核心原理（三）：DXBC-字节码逆向恢复与-InputLayout-语义重建"><a href="#五、核心原理（三）：DXBC-字节码逆向恢复与-InputLayout-语义重建" class="headerlink" title="五、核心原理（三）：DXBC 字节码逆向恢复与 InputLayout 语义重建"></a>五、核心原理（三）：DXBC 字节码逆向恢复与 InputLayout 语义重建</h2><p>这是整个项目中最具“黑客美学”的模块之一（<code>src/capture/dxbc_recover.cpp</code>）。我们先补充一下 DXBC 的格式背景。</p>
+<h3 id="5-1-前置知识：DXBC-容器与微软魔改版-MD5"><a href="#5-1-前置知识：DXBC-容器与微软魔改版-MD5" class="headerlink" title="5.1 前置知识：DXBC 容器与微软魔改版 MD5"></a>5.1 前置知识：DXBC 容器与微软魔改版 MD5</h3><p>当 HLSL 通过 <code>fxc.exe</code> 或 <code>D3DCompile</code> 编译后，产物是一个 <strong>DXBC（DirectX Bytecode）容器</strong>，其二进制结构由 32 字节文件头 + Chunk 偏移表 + 若干 FourCC Chunk 组成：</p>
+<ul>
+<li>**<code>RDEF</code>**（Resource Definition）：常量缓冲区布局、变量名、绑定槽位反射信息；</li>
+<li><strong><code>ISGN</code> &#x2F; <code>OSGN</code> &#x2F; <code>PCSG</code><strong>（Input &#x2F; Output &#x2F; Patch Constant Signature）：输入输出参数的</strong>语义名（如 <code>POSITION</code>、<code>TEXCOORD</code>）、语义索引、寄存器编号与读写掩码</strong>；</li>
+<li>**<code>SHEX</code> &#x2F; <code>SHDR</code>**：真正的 Shader Model 5.0 &#x2F; 4.0 指令 Token 流；</li>
+<li>**<code>SPDB</code> &#x2F; <code>SDBG</code>**：可选的 HLSL 源码调试信息。</li>
+</ul>
+<p>文件头的第 4~19 字节存放着一个 16 字节哈希校验和。<strong>需要注意的是，微软并没有使用标准 RFC 1321 MD5，而是做了一个经典的“魔改填充”</strong>：</p>
+<ul>
+<li>哈希计算覆盖从 <code>containerVersion</code>（偏移 20）到文件末尾的数据；</li>
+<li>位长字段 <code>numBits = length * 8</code>，第二部分长度字为 <code>numBitsPart2 = (numBits &gt;&gt; 2) | 1</code>；</li>
+<li>当末尾不足 56 字节（<code>leftover &lt; 56</code>）时，<strong>它把 <code>numBits</code> 放在了剩余数据字节的“前面”</strong>，而不是标准 MD5 那样放在 64 字节块的末尾！如果哈希不匹配，<code>d3d11.dll</code> 在重放时调用 <code>Create*Shader</code> 会直接返回 <code>E_INVALIDARG</code>。</li>
+</ul>
+<p>然而在 DDI 层，**<code>d3d11.dll</code> 把整个 DXBC 外壳剥掉了**，只传给驱动一个 <code>const UINT* pCode</code> 指针（指向 <code>SHEX</code>&#x2F;<code>SHDR</code> 的正文，即 <code>&amp;SHEX + 8</code>）以及不含字符串语义名的 <code>D3D11_1DDIARG_STAGE_IO_SIGNATURES</code>。</p>
+<h3 id="5-2-两级恢复策略：内存逆向扫描-容器合成"><a href="#5-2-两级恢复策略：内存逆向扫描-容器合成" class="headerlink" title="5.2 两级恢复策略：内存逆向扫描 + 容器合成"></a>5.2 两级恢复策略：内存逆向扫描 + 容器合成</h3><p><img src="https://img.floraison.io/2026-12-31_2.png" alt="DXBC 容器逆向内存恢复与合成原理图"></p>
+<h4 id="Path-1：内存逆向扫描恢复-100-原始-DXBC（RecoverFullDxbcFromPCode）"><a href="#Path-1：内存逆向扫描恢复-100-原始-DXBC（RecoverFullDxbcFromPCode）" class="headerlink" title="Path 1：内存逆向扫描恢复 100% 原始 DXBC（RecoverFullDxbcFromPCode）"></a>Path 1：内存逆向扫描恢复 100% 原始 DXBC（<code>RecoverFullDxbcFromPCode</code>）</h4><p>作者敏锐地注意到一个 <code>d3d11.dll</code> 的实现事实：<strong>为了避免不必要的内存拷贝，<code>d3d11.dll</code> 传给 UMD 的 <code>pCode</code> 指针，绝大多数时候直接指向应用程序传入的原始 DXBC 内存块内部的 <code>SHEX</code> 正文位置！</strong></p>
+<p>因此，<code>RecoverFullDxbcFromPCode</code> 采取了极其严谨的安全逆向扫描算法：</p>
+<ol>
+<li><strong>划定安全扫描下界</strong>：从 <code>pCode</code> 往前最多 4 MiB，循环调用 <code>VirtualQuery</code> 遍历内存区域，一旦遇到未提交（<code>!= MEM_COMMIT</code>）或不可读（<code>PAGE_NOACCESS | PAGE_GUARD</code>）页面立即截断 <code>scanFloor</code>，避免触发无谓的缺页异常。</li>
+<li><strong>纯 C SEH 防护扫描（<code>ScanForDxbcHeaderSEH</code>）</strong>：在无 C++ 析构对象的纯 C <code>__try / __except</code> 块中：<ul>
+<li>先验明正身：检查 <code>pCode - 2</code> 处是否为 <code>&#39;SHDR&#39;</code> 或 <code>&#39;SHEX&#39;</code>，且 <code>partLen == pCode[1] * 4</code>（Token 流的第 2 个 DWORD 正是总 DWORD 长度）；</li>
+<li>以 4 字节为步长向低地址扫描 <code>&#39;DXBC&#39;</code> 魔数；</li>
+<li>找到候选头后，校验 <code>containerVersion == 1</code>、<code>0 &lt; numChunks &lt; 255</code>，并核对 Chunk 偏移表中<strong>确实有一项精确指向我们的 <code>SHDR</code>&#x2F;<code>SHEX</code> 相对偏移</strong>；</li>
+<li>最后用自研的 <code>ComputeDxbcDigest</code> 计算微软魔改 MD5，与文件头 <code>hashValue[4]</code> 比对（或允许全零哈希）！</li>
+</ul>
+</li>
+<li>一旦验签通过，我们就<strong>100% 完整无损地找回了原始 DXBC 容器</strong>——包括 <code>RDEF</code> 常量缓冲变量名、真实 <code>ISGN</code> 语义名，甚至开发者嵌入的 <code>SPDB</code> 调试符号！在 RenderDoc 中打开截帧时，HLSL 反射与变量监视体验与原生 API 截帧完全一致。</li>
+</ol>
+<h4 id="Path-2：兜底容器合成（SynthesizeDxbcContainer）"><a href="#Path-2：兜底容器合成（SynthesizeDxbcContainer）" class="headerlink" title="Path 2：兜底容器合成（SynthesizeDxbcContainer）"></a>Path 2：兜底容器合成（<code>SynthesizeDxbcContainer</code>）</h4><p>万一某些引擎只保留了精简字节码，或 <code>d3d11.dll</code> 恰好单独拷贝了 <code>pCode</code> 导致扫描失败，DCF 会无缝切入兜底路径：</p>
+<ul>
+<li>将 DDI 传入的 <code>pInputSignature</code> &#x2F; <code>pOutputSignature</code> &#x2F; <code>pPatchConstantSignature</code> 转化为 <code>ISGN</code> &#x2F; <code>OSGN</code> &#x2F; <code>PCSG</code>（当用到多流或 MinPrecision 时自动升级为 <code>ISG1</code> &#x2F; <code>OSG1</code> &#x2F; <code>PSG1</code>）；</li>
+<li>根据 <code>SystemValue</code> 自动映射标准系统语义（如 <code>1 -&gt; SV_Position</code>、<code>64 -&gt; SV_Target</code>），普通寄存器则映射为 <code>TEXCOORD&lt;reg&gt;</code>；</li>
+<li>拼入 <code>SHDR</code>&#x2F;<code>SHEX</code> 指令流，并用 <code>HashDxbcContainer</code> 写入合法的微软魔改 MD5 签名，产出 100% 可被 <code>d3d11.dll</code> 重放加载的 DXBC 容器。</li>
+</ul>
+<h3 id="5-3-InputLayout-语义名延迟解析"><a href="#5-3-InputLayout-语义名延迟解析" class="headerlink" title="5.3 InputLayout 语义名延迟解析"></a>5.3 InputLayout 语义名延迟解析</h3><p>DDI 层的 <code>pfnCreateElementLayout</code> 同样丢掉了语义名，只给了 <code>InputRegister</code>（例如 <code>0, 1, 2</code>）。而 D3D11 API 重放 <code>CreateInputLayout</code> 时，必须提供语义名数组和一份匹配的 Vertex Shader 签名字节码。</p>
+<p>DCF 在 <code>src/capture/ddi11_state.cpp</code> 中采用了<strong>延迟配对（Lazy Pairing）</strong>策略：</p>
+<ol>
+<li>在 <code>Draw*</code> 调用或 <code>IASetInputLayout</code> &#x2F; <code>VSSetShader</code> 绑定时，调用 <code>EnsureBoundInputLayoutResolved()</code>，把当前绑定的 <code>InputLayout</code> 与当前绑定的 Vertex Shader 的 <code>inputSigParams</code> 按 <code>registerNum == ddiInputRegister</code> 精确匹配，直接填入真实的 <code>SemanticName</code>（如 <code>POSITION</code>, <code>NORMAL</code>, <code>TEXCOORD</code>）并复用该 VS 的 <code>dxbc</code> 作为签名。</li>
+<li>如果某个 InputLayout 在整帧里从未与捕获到的任何 VS 成功配对，帧构建阶段会调用 <code>EnsureInputLayoutFallbackResolved()</code>：将其寄存器命名为 <code>TEXCOORD&lt;reg&gt;</code>，并现场拼装一个只有 3 个 DWORD 的极简合法 <code>vs_4_0</code> 着色器（仅一条 <code>ret</code> 指令：<code>0x00010040, 3, 0x0100003E</code>）合成签名 DXBC，保证重放绝不报错。</li>
+</ol>
+<hr>
+<h2 id="六、核心原理（四）：热触发初始状态重建与零停顿-Map-Unmap-差分"><a href="#六、核心原理（四）：热触发初始状态重建与零停顿-Map-Unmap-差分" class="headerlink" title="六、核心原理（四）：热触发初始状态重建与零停顿 Map&#x2F;Unmap 差分"></a>六、核心原理（四）：热触发初始状态重建与零停顿 Map&#x2F;Unmap 差分</h2><p>在热触发模式下，如果游戏显存里常驻着 4 GiB 贴图与模型缓冲，你在帧首一股脑把所有资源全部读回 CPU，游戏会直接卡死几十秒、内存瞬间爆掉。DCF 在 <code>src/capture/ddi11_initstate.cpp</code> 与 <code>src/capture/ddi11_device_hooks.cpp</code> 中用三项组合拳优雅解决了这一难题。</p>
+<p><img src="https://img.floraison.io/2026-12-31_3.png" alt="Copy-on-First-Write 初始状态重建与 MSHybrid 三级 Present 探测"></p>
+<h3 id="6-1-Copy-on-First-Write-CoFW-CaptureEnd-延迟读回"><a href="#6-1-Copy-on-First-Write-CoFW-CaptureEnd-延迟读回" class="headerlink" title="6.1 Copy-on-First-Write (CoFW) + CaptureEnd 延迟读回"></a>6.1 Copy-on-First-Write (CoFW) + CaptureEnd 延迟读回</h3><p>观察一帧内所有被引用到的“帧前已存在资源”，它们天然分为三类：</p>
+<ol>
+<li><strong><code>D3D11_USAGE_IMMUTABLE</code> 不可变资源</strong>：创建时就通过 <code>pInitialDataUP</code> 缓存在了 <code>ResourceRecord</code> 中，永远不需要 GPU 读回。</li>
+<li><strong>本帧内会被写入的资源</strong>（RTV、DSV、UAV、SO Buffer、Copy&#x2F;Update&#x2F;Map 写入目标）：在它<strong>第一次被写入之前的一刹那</strong>，触发 **<code>EnsurePreWriteSnapshot</code>**（或在 Draw&#x2F;Dispatch 前调用 <code>EnsureBoundWriteTargetsSnapshotted</code>），将其此刻的 GPU 内容抢救快照下来，之后再放行真实写入。</li>
+<li><strong>本帧内纯只读的资源</strong>（绝大多数场景贴图、静态顶点&#x2F;索引缓冲、Lookup Table）：由于整帧没有任何指令修改过它，<strong>帧结束时的 GPU 内容严格等于帧开始时的内容</strong>！因此帧渲染过程中完全不打断 GPU，等到 <code>OnBeforeRealPresent</code> 帧结束时，再统一由 <strong><code>SnapshotReadOnlyReferencedAtCaptureEnd</code></strong> 只对“本帧实际引用过且未被写过”的资源执行一次读回。</li>
+</ol>
+<h3 id="6-2-纯驱动原生-Staging-读回与-Hook-SetErrorCb-保护盾"><a href="#6-2-纯驱动原生-Staging-读回与-Hook-SetErrorCb-保护盾" class="headerlink" title="6.2 纯驱动原生 Staging 读回与 Hook_SetErrorCb 保护盾"></a>6.2 纯驱动原生 Staging 读回与 <code>Hook_SetErrorCb</code> 保护盾</h3><p>别忘了，DCF 的 <code>nvldumdx.dll</code> **禁止依赖 <code>d3d11.dll</code>**！那它怎么把 GPU 显存里的 <code>DEFAULT</code> 资源读回 CPU？</p>
+<p>答案是：<strong>直接用 WDDM DDI 自己手搓一整套 Staging 资源生命周期！</strong> 以 <code>ReadbackTextureDdi</code> &#x2F; <code>ReadbackBufferDdi</code> &#x2F; <code>ReadbackUavCounterDdi</code> 为例：</p>
+<ol>
+<li>构造 <code>D3D11DDIARG_CREATERESOURCE</code>（<code>Usage = D3D10_DDI_USAGE_STAGING</code>, <code>MapFlags = D3D10_DDI_CPU_ACCESS_READ</code>）；</li>
+<li>调用原厂 <code>origFuncs.pfnCalcPrivateResourceSize</code> 询问驱动私有对象大小，用 <code>_aligned_malloc(privSize, 16)</code> 分配内存；</li>
+<li>调用 <code>origFuncs.pfnCreateResource</code> 创建临时 Staging 资源（<code>hRTResource</code> 传空）；</li>
+<li>调用 <code>origFuncs.pfnResourceCopy</code>（对 UAV 计数器则调 <code>pfnCopyStructureCount</code>）让 GPU 把数据拷入 Staging；</li>
+<li>逐 Subresource 调用 <code>pfnStagingResourceMap</code>，并用 SEH 保护的 <code>CopySubresourceUpTightly</code> 剔除硬件行对齐 Padding，紧凑打包为紧密行距字节数组，随后 <code>Unmap</code>、<code>pfnDestroyResource</code>、<code>_aligned_free</code>。</li>
+</ol>
+<blockquote>
+<p><strong>极易忽略的暗坑</strong>：如果在我们内部读回时，某个特殊资源导致 NVIDIA 驱动调用了 <code>pfnSetErrorCb(hRTCoreLayer, E_OUTOFMEMORY)</code>，该错误会被写进 <code>d3d11.dll</code> 运行时的错误槽，进而污染游戏自己的下一次 D3D11 调用！</p>
+<p>为此，DCF 在 <code>Hook_CreateDevice</code> 阶段偷偷包裹了 <code>pWDDM2_6UMCallbacks-&gt;pfnSetErrorCb</code> 为 <code>Hook_SetErrorCb</code>，并在内部读回时启用 RAII 守卫 <code>InternalDdiScope</code>（设置 <code>thread_local bool tls_suppressSetError = true</code>），把内部错误全部截留在 <code>tls_lastInternalError</code> 中，<strong>对游戏运行时做到 100% 无痕</strong>。</p>
+</blockquote>
+<h3 id="6-3-缓存影子缓冲差分：告别-Write-Combined-WC-内存读停顿"><a href="#6-3-缓存影子缓冲差分：告别-Write-Combined-WC-内存读停顿" class="headerlink" title="6.3 缓存影子缓冲差分：告别 Write-Combined (WC) 内存读停顿"></a>6.3 缓存影子缓冲差分：告别 Write-Combined (WC) 内存读停顿</h3><p><strong>前置知识补充</strong>：当游戏对 <code>D3D11_USAGE_DYNAMIC</code> 常量缓冲或顶点缓冲调用 <code>Map</code> 时，驱动返回的 <code>pData</code> 指针通常指向 <strong>Write-Combined（写合并，WC）</strong> 属性的内存页。WC 内存针对 CPU 连续顺序写做了极大优化，但<strong>CPU 从 WC 内存读取数据极其缓慢</strong>（绕过 L1&#x2F;L2 缓存并强制刷新写合并缓冲区，单次读延迟可达普通缓存内存的数十倍）。</p>
+<p>如果截帧工具为了支持 <code>D3D11_MAP_WRITE_NO_OVERWRITE</code>（游戏只更新一个 4 MiB 动态顶点缓冲中的 2 KB），在 <code>Unmap</code> 时直接读 <code>pMapped-&gt;pData</code> 做逐字节比对，截帧瞬间帧率会雪崩。</p>
+<p>DCF 在 <code>HandleMapCommon</code> &#x2F; <code>HandleUnmapCommon</code>（同时接管了 DDI 层全部 6 组细分 Map&#x2F;Unmap 快速路径：<code>ResourceMap</code>、<code>DynamicResource</code>、<code>DynamicIABuffer</code>、<code>DynamicConstantBuffer</code>、<code>StagingResource</code>）中实现了<strong>缓存影子缓冲差分（Shadow-Buffer Diffing）</strong>：</p>
+<ol>
+<li>捕获期间遇到 CPU 写 Map 时，把 <code>info.mappedPtr</code> 保存为真实的 NVIDIA WC 地址，却**把 <code>pMapped-&gt;pData</code> 偷梁换柱指向高速可缓存的系统内存 <code>res-&gt;cpuShadow</code>**，并留存一份 <code>info.preMapSnapshot</code> 作为修改前快照。</li>
+<li>游戏往 <code>pData</code> 写入数据时完全命中 CPU L1&#x2F;L2 Cache，零停顿。</li>
+<li>在 <code>Unmap</code> 时，在缓存内存中高速扫描前后差异，求出最小脏区间 **<code>[diffStart, diffEnd)</code>**；</li>
+<li>仅把 <code>[diffStart, diffEnd)</code> 这一小段脏数据顺序写入真实的 NVIDIA WC 指针 <code>info.mappedPtr + diffStart</code>，再把同样精简的 <code>[diffStart, diffEnd)</code> 写入 RDC <code>Unmap</code> Chunk！既保证了绝对正确性，又大幅缩减了 <code>.rdc</code> 体积与截帧耗时。</li>
+</ol>
+<hr>
+<h2 id="七、核心原理（五）：跨进程-32-MiB-环形缓冲卸载与原生-rdc-编码"><a href="#七、核心原理（五）：跨进程-32-MiB-环形缓冲卸载与原生-rdc-编码" class="headerlink" title="七、核心原理（五）：跨进程 32 MiB 环形缓冲卸载与原生 .rdc 编码"></a>七、核心原理（五）：跨进程 32 MiB 环形缓冲卸载与原生 <code>.rdc</code> 编码</h2><h3 id="7-1-为什么必须“进程外卸载”？"><a href="#7-1-为什么必须“进程外卸载”？" class="headerlink" title="7.1 为什么必须“进程外卸载”？"></a>7.1 为什么必须“进程外卸载”？</h3><p>传统截帧工具在目标进程里开辟几百 MB 缓冲区拼装整帧，再用 CPU 跑压缩算法并写磁盘——这不仅让 <code>nvldumdx.dll</code> 必须引入 LZ4 和文件 I&#x2F;O，还会导致游戏进程出现明显的内存尖峰、甚至触发反作弊对游戏内异常磁盘写行为的警报。</p>
+<p>DCF 将“生产”与“压缩落盘”彻底解耦到两个进程中：</p>
+<ul>
+<li><strong>生产者（目标进程内的 <code>nvldumdx.dll</code>）</strong>：只持有一个 256 KiB 的复写 <code>scratch</code> 缓冲，把每个 Chunk 边序列化边推入 <code>Local\DcfDataRing_v1</code>（32 MiB 共享内存环形缓冲）。</li>
+<li><strong>消费者（进程外 <code>dcf_ctl.exe</code> 或 <code>dcf_launcher.exe</code> 的 <code>CaptureRingSink</code> 线程）</strong>：异步抽干环形缓冲，通过 1 MiB Ping-Pong 双缓冲实时流式 LZ4 压缩并写入磁盘 <code>.rdc</code>。</li>
+</ul>
+<h3 id="7-2-完整帧捕获与跨进程流式卸载时序图"><a href="#7-2-完整帧捕获与跨进程流式卸载时序图" class="headerlink" title="7.2 完整帧捕获与跨进程流式卸载时序图"></a>7.2 完整帧捕获与跨进程流式卸载时序图</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line">sequenceDiagram</span><br><span class="line">    autonumber</span><br><span class="line">    participant User as 用户 / dcf_launcher / dcf_ctl</span><br><span class="line">    participant CtlMem as SharedCtl (Local\DcfSharedCtl_v1)</span><br><span class="line">    participant Game as 目标进程 (nvldumdx.dll)</span><br><span class="line">    participant GPU as NVIDIA nvwgf2umx.dll</span><br><span class="line">    participant Ring as DataRing (32 MiB Circular)</span><br><span class="line">    participant Sink as CaptureRingSink 线程</span><br><span class="line"></span><br><span class="line">    User-&gt;&gt;CtlMem: 按下 F12 或 CLI capture，原子递增 globalTriggerSeq / triggerSeq</span><br><span class="line">    Game-&gt;&gt;GPU: 第 N 帧 Present 结束</span><br><span class="line">    Game-&gt;&gt;CtlMem: OnAfterRealPresent -&gt; PollTriggerOnPresent()</span><br><span class="line">    CtlMem--&gt;&gt;Game: 检测到新 TriggerSeq</span><br><span class="line">    Note over Game: 进入 CAP_RECORDING，快照 startState 与已绑定写目标</span><br><span class="line">    loop 第 N+1 帧渲染期间</span><br><span class="line">        Game-&gt;&gt;GPU: 首次写资源前 -&gt; 原生 DDI Staging CoFW 读回</span><br><span class="line">        Game-&gt;&gt;GPU: 转发 Draw/Dispatch/Map/State 到原厂驱动</span><br><span class="line">        Note over Game: 同步记录 64B 对齐 RDC Chunk 到 cmdStream</span><br><span class="line">    end</span><br><span class="line">    Game-&gt;&gt;Game: OnBeforeRealPresent (在 Present N+1 销毁后备缓冲前)</span><br><span class="line">    Game-&gt;&gt;GPU: SnapshotReadOnlyReferencedAtCaptureEnd()</span><br><span class="line">    Note over Game: 进入 CAP_FLUSHING，按拓扑顺序流式发射 10 阶段 Chunk</span><br><span class="line">    Game-&gt;&gt;Ring: BeginSession() 原子抢占 activePid -&gt; RING_ACTIVE</span><br><span class="line">    Ring--&gt;&gt;Sink: SetEvent(DataReady) 唤醒消费者</span><br><span class="line">    loop 流式发射 (256 KiB scratch + cmdStream 直发)</span><br><span class="line">        Game-&gt;&gt;Ring: WriteBytes() 写入环形内存并推进 writePos</span><br><span class="line">        Sink-&gt;&gt;Ring: 每次最多抽干 4 MiB 并推进 readPos</span><br><span class="line">        Sink-&gt;&gt;Sink: RdcStreamingWriter 1 MiB Ping-Pong LZ4 压缩写盘</span><br><span class="line">        Ring--&gt;&gt;Game: SetEvent(SpaceAvail) 通知可用空间</span><br><span class="line">    end</span><br><span class="line">    Game-&gt;&gt;Ring: EndSession() -&gt; RING_EOF</span><br><span class="line">    Sink-&gt;&gt;Sink: 刷出末块 LZ4 + SetFilePointerEx 回填 Section 长度</span><br><span class="line">    Sink-&gt;&gt;Ring: 写入 outFilePath -&gt; RING_DONE_OK</span><br><span class="line">    Ring--&gt;&gt;Game: 返回保存路径并释放环 -&gt; RING_IDLE</span><br><span class="line">    Game-&gt;&gt;CtlMem: RecordCaptureSaved() -&gt; CAP_IDLE</span><br></pre></td></tr></table></figure>
+
+<h3 id="7-3-环形队列与跨完整性级别（Integrity-Level）通信细节"><a href="#7-3-环形队列与跨完整性级别（Integrity-Level）通信细节" class="headerlink" title="7.3 环形队列与跨完整性级别（Integrity Level）通信细节"></a>7.3 环形队列与跨完整性级别（Integrity Level）通信细节</h3><p>在 <code>src/common/ipc_protocol.h</code>、<code>src/capture/ring_client.cpp</code> 和 <code>src/ctl/ring_sink.cpp</code> 中，有几个非常经典的 Windows 系统编程实践：</p>
+<ol>
+<li><strong>跨权限&#x2F;沙箱互通（SDDL 安全描述符）</strong>：<code>dcf_launcher.exe</code> 以管理员（High Integrity）运行，而普通游戏运行在 Medium Integrity，部分沙箱&#x2F;浏览器渲染进程甚至运行在 Low Integrity。为此，共享内存与事件对象创建时显式指定了：<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">D:(A;;GA;;;AU)(A;;GA;;;WD)S:(ML;;NW;;;LW)</span><br></pre></td></tr></table></figure>
+即 <strong>Permissive DACL（允许已认证用户和 Everyone 访问）+ Low Integrity SACL（强制标签允许低完整性进程读写）</strong>。</li>
+<li><strong>单调递增 64 位游标 + 位掩码回绕</strong>：<code>writePos</code> 和 <code>readPos</code> 单调递增从不回绕归零，实际环形偏移通过 <code>pos &amp; (32 MiB - 1)</code> 一步位运算求得，完美区分“空（<code>writePos == readPos</code>）”与“满（<code>writePos - readPos == 32 MiB</code>）”，且处理跨环形边界的拷贝只需最多两次 <code>memcpy</code>（<code>firstPart</code> + <code>secondPart</code>）。</li>
+<li><strong>心跳看门狗与崩溃自愈</strong>：<code>CaptureRingSink</code> 持续刷新 <code>daemonAliveTickMs</code>（生产者检测超过 5 秒无心跳即优雅中止，避免死等）；反向地，如果游戏进程在截帧中途崩溃，消费者通过 <code>OpenProcess</code> + <code>GetExitCodeProcess</code> 检测到 <code>producerDead</code>，立即清理残缺文件并把环形队列重置回 <code>RING_IDLE</code>，保证永不死锁。</li>
+</ol>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">stateDiagram-v2</span><br><span class="line">    [*] --&gt; RING_IDLE</span><br><span class="line">    RING_IDLE --&gt; RING_ACTIVE: 生产者 CAS 抢占 activePid 并写入元数据</span><br><span class="line">    RING_ACTIVE --&gt; RING_EOF: 生产者发完全部 Chunk</span><br><span class="line">    RING_ACTIVE --&gt; RING_ABORT: 生产者超时 / 主动中止 / 卸载</span><br><span class="line">    RING_EOF --&gt; RING_DONE_OK: 消费者完成 LZ4 尾块与 Header 回填</span><br><span class="line">    RING_EOF --&gt; RING_DONE_ERR: 磁盘写错误 / 压缩失败</span><br><span class="line">    RING_ABORT --&gt; RING_DONE_ERR: 消费者删除残缺文件</span><br><span class="line">    RING_DONE_OK --&gt; RING_IDLE: 生产者取走 outFilePath 并释放 activePid</span><br><span class="line">    RING_DONE_ERR --&gt; RING_IDLE: 生产者/消费者清理并重置</span><br></pre></td></tr></table></figure>
+
+<h3 id="7-4-无-RenderDoc-依赖的-rdc-v1-2-二进制格式与流式-LZ4-压缩"><a href="#7-4-无-RenderDoc-依赖的-rdc-v1-2-二进制格式与流式-LZ4-压缩" class="headerlink" title="7.4 无 RenderDoc 依赖的 .rdc v1.2 二进制格式与流式 LZ4 压缩"></a>7.4 无 RenderDoc 依赖的 <code>.rdc</code> v1.2 二进制格式与流式 LZ4 压缩</h3><p><code>DDI-CaptureFramework</code> 本身<strong>零依赖 RenderDoc 源码或库</strong>，而是完全独立实现了与 RenderDoc v1.x 字节级兼容的 <code>.rdc</code> v1.2（D3D11 Section Version <code>0x14</code>）编码器（<code>src/rdc/</code>）：</p>
+<table>
+<thead>
+<tr>
+<th align="left">文件偏移段</th>
+<th align="left">结构体 &#x2F; 内容</th>
+<th align="left">关键细节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>File Header (32 B)</strong></td>
+<td align="left"><code>RdcFileHeader</code></td>
+<td align="left"><code>magic = &#39;RDOC&#39;</code>，<code>version = 0x00000102</code> (v1.2)，<code>progVersion = &quot;v1.44 dcfcap&quot;</code></td>
+</tr>
+<tr>
+<td align="left"><strong>Thumbnail (8 B + N)</strong></td>
+<td align="left"><code>RdcThumbHeader</code></td>
+<td align="left">可选 JPG 缩略图头</td>
+</tr>
+<tr>
+<td align="left"><strong>Metadata (13 B + 6 B)</strong></td>
+<td align="left"><code>RdcCaptureMetaData</code> + <code>&quot;D3D11\0&quot;</code></td>
+<td align="left"><code>machineIdent = 0x10100001</code> (Win64 x86_64)，<code>driverID = 1 (D3D11)</code></td>
+</tr>
+<tr>
+<td align="left"><strong>TimeBase (16 B)</strong></td>
+<td align="left"><code>RdcCaptureTimeBase</code></td>
+<td align="left">QPC 基准时间戳与频率</td>
+</tr>
+<tr>
+<td align="left"><strong>Section Header (40 B + 32 B)</strong></td>
+<td align="left"><code>RdcBinarySectionHeader</code> + <code>&quot;renderdoc/internal/framecapture\0&quot;</code></td>
+<td align="left"><code>sectionVersion = 0x14</code>，<code>sectionFlags = LZ4Compressed (0x2)</code>；流结束后 <code>SetFilePointerEx</code> 回填 <code>compressedLength</code> &#x2F; <code>uncompressedLength</code></td>
+</tr>
+<tr>
+<td align="left"><strong>Section Payload</strong></td>
+<td align="left">若干 <code>[int32 compSize][LZ4 Block]</code></td>
+<td align="left">每 1 MiB 明文块用 <code>LZ4_compress_fast_continue(..., accel=20)</code> 压缩，配合 <code>page0_.swap(page1_)</code> 双页滑动字典，完全匹配 RenderDoc <code>lz4io.cpp</code></td>
+</tr>
+</tbody></table>
+<p>而在解压后的 <strong>FrameCapture 逻辑流</strong> 中，每一个 Chunk 都严格 <strong>64 字节对齐</strong>（<code>ScopedRdcChunk</code> 自动填充和回填长度，连空 <code>ByteBuffer</code> 也强制写入 <code>uint64_t(0)</code> 并对齐到 64 字节边界），并由 <code>src/capture/ddi11_frame_builder.cpp</code> 严格按以下 10 步拓扑依赖顺序流式发出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">1. SystemChunk::DriverInit              (适配器与 FeatureLevel 参数)</span><br><span class="line">2. D3D11Chunk::DeviceInitialisation     (注册 ImmediateContext ResourceId)</span><br><span class="line">3. Creation Chunks (严格依赖序):</span><br><span class="line">     Resources (Buffer/Tex1D/Tex2D/Tex3D/CreateSwapBuffer)</span><br><span class="line">     ──&gt; Shaders (VS/HS/DS/GS/GS+SO/PS/CS，含恢复或合成的 DXBC)</span><br><span class="line">     ──&gt; Views (SRV/RTV/DSV/UAV，依赖 Resources)</span><br><span class="line">     ──&gt; InputLayouts (已解析语义与签名 DXBC)</span><br><span class="line">     ──&gt; States (Blend/DepthStencil/Rasterizer/Sampler) &amp; Queries/Predicates</span><br><span class="line">4. SystemChunk::InitialContents         (非 Buffer 纹理的帧首内容 + UAV 计数器；Buffer 已内嵌于 CreateBuffer)</span><br><span class="line">5. SystemChunk::InitialContentsList     (告知 RenderDoc 哪些资源需要恢复初始状态)</span><br><span class="line">6. SystemChunk::CaptureScope            (声明帧号)</span><br><span class="line">7. SystemChunk::CaptureBegin            (完整序列化 D3D11PipelineStateSnapshot：IA/6大Shader阶段/SO/RS/OM/Predicate)</span><br><span class="line">8. Frame Command Stream (cmdStream)     (帧内所有绑定、Draw、Dispatch、Clear、Copy、Map/Unmap、UpdateSubresource)</span><br><span class="line">9. D3D11Chunk::SwapchainPresent         (同步间隔与 Present 标志)</span><br><span class="line">10. SystemChunk::CaptureEnd             (结束捕获)</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="八、控制面、通用启动器与闭环验证体系"><a href="#八、控制面、通用启动器与闭环验证体系" class="headerlink" title="八、控制面、通用启动器与闭环验证体系"></a>八、控制面、通用启动器与闭环验证体系</h2><p>为了兼顾脚本自动化与日常交互体验，项目提供了双形态宿主机与完备的验证工具链：</p>
+<h3 id="8-1-dcf-ctl-exe（CLI）与-dcf-launcher-exe（Win32-GUI）"><a href="#8-1-dcf-ctl-exe（CLI）与-dcf-launcher-exe（Win32-GUI）" class="headerlink" title="8.1 dcf_ctl.exe（CLI）与 dcf_launcher.exe（Win32 GUI）"></a>8.1 <code>dcf_ctl.exe</code>（CLI）与 <code>dcf_launcher.exe</code>（Win32 GUI）</h3><ul>
+<li>**<code>dcf_ctl.exe</code>**：轻量命令行控制工具，支持 <code>daemon</code>（托管共享内存控制面 + 32 MiB Ring Sink + <code>F12</code> 全局热键轮询）、<code>mode</code>（切换 <code>disabled</code> &#x2F; <code>whitelist</code> &#x2F; <code>wildcard</code>）、<code>allow</code>、<code>list</code>（实时列出已附着的 DX11 进程、帧数、状态，并自动清理已退出进程的僵尸槽位）、<code>capture --pid/--exe/--all</code>。</li>
+<li>**<code>dcf_launcher.exe</code>**：原生 Win32 图形启动器（内置 UAC 提权清单），内嵌了 <code>ControlHost</code> 与 <code>CaptureRingSink</code>，无需另开控制台：<ul>
+<li><strong>系统健康监控（<code>EnvMonitor</code>）</strong>：实时检查活跃核显、NVIDIA 独显、备份文件、Slot <code>[2]</code> 状态与 <code>DCF_BootRestoreUMD</code> 开机任务；</li>
+<li><strong>临时独显偏好守卫（<code>GpuPreferenceGuard</code>）</strong>：启动游戏前可自动在 <code>HKCU\Software\Microsoft\DirectX\UserGpuPreferences</code> 中将其临时指定为高性能 NVIDIA 独显，退出时自动无痕还原；</li>
+<li><strong>实时 0-Extra-DLL 模块审计（<code>AuditProcessModules</code>）</strong>：通过 <code>EnumProcessModules</code> 实时扫描目标进程，硬性断言进程内恰好只有 1 份我们的 <code>nvldumdx.dll</code> + 1 份 DriverStore 官方 <code>nvwgf2umx.dll</code>，且无任何仓库额外 DLL；</li>
+<li><strong>退出自动兜底</strong>：关闭启动器时自动还原原厂注册表与 GPU 偏好。</li>
+</ul>
+</li>
+</ul>
+<h3 id="8-2-多层次闭环测试体系"><a href="#8-2-多层次闭环测试体系" class="headerlink" title="8.2 多层次闭环测试体系"></a>8.2 多层次闭环测试体系</h3><p>仓库在 <code>tests/</code> 目录下构建了从加载合规性到真实 GPU 回放的完整测试金字塔：</p>
+<table>
+<thead>
+<tr>
+<th align="left">测试目标</th>
+<th align="left">验证内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong><code>proxy_load_test</code></strong></td>
+<td align="left">离线加载 <code>nvldumdx.dll</code>，校验全部 11 个导出、<code>useCFGModules</code>、<code>getNvldumdHeapFunctionTable</code>、<code>NVDEV_Thunk</code> 直连转发，并枚举模块断言“零额外 DLL”不变量</td>
+</tr>
+<tr>
+<td align="left"><strong><code>test_dxbc_recover</code></strong></td>
+<td align="left">用 <code>D3DCompile</code> 编译真实 HLSL，测试向后内存扫描恢复、魔改 MD5 校验以及剥离容器后的兜底合成器</td>
+</tr>
+<tr>
+<td align="left"><strong><code>test_rdc_writer</code></strong></td>
+<td align="left">离线构建合成三角形 <code>.rdc</code> 文件，校验 Chunk 64B 对齐与 LZ4 压缩头</td>
+</tr>
+<tr>
+<td align="left"><strong><code>test_ring_stream</code></strong></td>
+<td align="left">跨线程压测 32 MiB 共享内存环形队列的 <code>RingStreamClient</code> &lt;-&gt; <code>CaptureRingSink</code> 吞吐与回绕正确性</td>
+</tr>
+<tr>
+<td align="left"><strong><code>test_launcher_core</code></strong></td>
+<td align="left">单元测试预设配置解析、系统健康检测与控制面状态机</td>
+</tr>
+<tr>
+<td align="left"><strong><code>sample_triangle</code> &#x2F; <code>sample_advanced</code> &#x2F; <code>sample_hot_trigger</code></strong></td>
+<td align="left">覆盖基础渲染、多视图&#x2F;SRV&#x2F;UAV&#x2F;Map 差分、运行中热触发的端到端 D3D11 示例程序</td>
+</tr>
+<tr>
+<td align="left"><strong><code>rdc_verify</code></strong> <em>(可选)</em></td>
+<td align="left">当指定 <code>-DRENDERDOC_REPLAY_DIR</code> 时构建，调用 RenderDoc 无头 Replay API 在真实 GPU 上重放 <code>.rdc</code>，校验 D3D11 Validation Layer 零错误、提取像素并导出 PNG 比对</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="九、架构权衡、已知边界与演进方向"><a href="#九、架构权衡、已知边界与演进方向" class="headerlink" title="九、架构权衡、已知边界与演进方向"></a>九、架构权衡、已知边界与演进方向</h2><p>任何优秀的底层工程都有清晰的边界认知。剖析完整代码后，我们可以客观地看到 DCF 当前实现的取舍与演进空间：</p>
+<ol>
+<li><strong>MSAA 多重采样纹理的帧首读回</strong>：在 <code>ReadbackTextureDdi</code> 中（<code>src/capture/ddi11_initstate.cpp:171</code>），若纹理 <code>sampleDesc.Count &gt; 1</code> 会跳过 Staging 读回（因为 D3D11 不允许直接将 MSAA 资源 <code>ResourceCopy</code> 到 Staging 纹理）。如果某帧在未 Clear 的情况下直接复用上一帧的 MSAA RenderTarget，帧首内容会缺失；未来可通过在驱动层创建临时 Resolve&#x2F;Compute Shader 展开各个 Sample 再读回来补齐。</li>
+<li><strong>硬件保护与 Tiled 资源</strong>：带 <code>HW_PROTECTED</code> 或 <code>TILED</code> 标记的资源同样跳过 Staging 读回（硬件禁止 CPU 读回或需专门 Tile Pool 映射）。</li>
+<li><strong>无 API 层调试标记（Debug Markers）</strong>：由于 <code>ID3DUserDefinedAnnotation</code>（<code>PushMarker</code> &#x2F; <code>SetMarker</code> &#x2F; <code>PopMarker</code>）和 <code>SetPrivateData(WKPDID_D3DDebugObjectName)</code> 在 <code>d3d11.dll</code> 内部就会被消化、不会下发到 UMD DDI 层，因此纯 DDI 截帧在 RenderDoc 中看不到引擎自定义的 Pass 分组名称——这是换取“零额外 DLL 与不 Hook <code>d3d11.dll</code>”的必然架构权衡。</li>
+<li><strong>平台与厂商范围</strong>：当前精准聚焦于 <strong>Windows x64 + NVIDIA WDDM 2.6+ + Direct3D 11</strong>；不过其分层架构（<code>proxy</code> &#x2F; <code>capture</code> &#x2F; <code>rdc</code> &#x2F; <code>ring</code>）高度解耦，未来若要扩展至 AMD&#x2F;Intel UMD，只需替换 <code>proxy</code> 层的厂商分发协议，而 <code>capture</code> &#x2F; <code>dxbc_recover</code> &#x2F; <code>rdc</code> &#x2F; <code>ring</code> 四大核心模块几乎可以原封不动复用。</li>
+</ol>
+<hr>
+<h2 id="十、结语"><a href="#十、结语" class="headerlink" title="十、结语"></a>十、结语</h2><p><strong>DDI-CaptureFramework</strong> 是一份教科书级的 Windows 底层图形系统工程实践。它没有依赖庞大的第三方 Hook 框架，也没有把 RenderDoc 搬进目标进程，而是通过对 <strong>WDDM UMD 加载机制、NVIDIA 私有分发协议、D3D11 DDI 契约、DXBC 二进制布局、x64 内存模型（WC 缓存与只读页原子语义）、MSHybrid 跨显卡呈现机制以及 RenderDoc <code>.rdc</code> 协议</strong> 的透彻理解，将一个个看似“不可能在驱动层解决”的难题逐一拆解并优雅落地。</p>
+<p>无论你是想深入理解 Windows 图形驱动内部运作，还是在研究图形调试工具、逆向渲染管线或高性能跨进程 IPC 架构，这个仓库的源码都值得你逐行细读。</p>
+
+        </div>
+
+        
+            <section class="post-copyright">
+                
+                    <p class="copyright-item">
+                        <span>Author:</span>
+                        <span>Floraison</span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>Permalink:</span>
+                        <span><a href="https://floraison.io/2026/12/31/DDI-CaptureFramework-%E9%9B%B6%E9%A2%9D%E5%A4%96-DLL-%E7%9A%84-Windows-D3D11-%E9%A9%B1%E5%8A%A8%E5%B1%82%E6%88%AA%E5%B8%A7%E6%A1%86%E6%9E%B6/">https://floraison.io/2026/12/31/DDI-CaptureFramework-%E9%9B%B6%E9%A2%9D%E5%A4%96-DLL-%E7%9A%84-Windows-D3D11-%E9%A9%B1%E5%8A%A8%E5%B1%82%E6%88%AA%E5%B8%A7%E6%A1%86%E6%9E%B6/</a></span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>License:</span>
+                        <span>Copyright (c) 2019 <a target="_blank" rel="noopener" href="http://creativecommons.org/licenses/by-nc/4.0/">CC-BY-NC-4.0</a> LICENSE</span>
+                    </p>
+                
+                
+
+            </section>
+        
+        <section class="post-tags">
+            <div>
+                <span>Tag(s):</span>
+                <span class="tag">
+                    
+                </span>
+            </div>
+            <div>
+                <a href="javascript:window.history.back();">back</a>
+                <span>· </span>
+                <a href="/">home</a>
+            </div>
+        </section>
+        <section class="post-nav">
+            
+            
+            <a class="next" rel="next" href="/2026/12/28/%E6%88%91%E7%9A%84%E6%8C%A3%E6%89%8E/">我的挣扎</a>
+            
+        </section>
+
+
+    </article>
+</div>
+
+            </div>
+            <footer id="footer" class="footer">
+    <div class="copyright">
+        <span>© Floraison | Powered by <a href="https://hexo.io" target="_blank">Hexo</a> & <a href="https://github.com/Siricee/hexo-theme-Chic" target="_blank">Chic</a></span>
+    </div>
+</footer>
+
+    </div>
+</body>
+
+</html>
